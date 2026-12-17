@@ -87,6 +87,49 @@ Rollback: delete the 9 folders above from `custom_nodes`, then
 `python_embeded\python.exe -s -m pip install -r zula_backups\...\pip_freeze.txt` is **not** reliable for
 file:// wheels – prefer uninstalling the packages listed in the install log.
 
+### Second round (user: "install everything needed, size doesn't matter", 2026-12-17)
+
+Backup: `E:\ComfyUI_windows_portable_nvidia\zula_backups\2026-12-17_before_nodes2\` (pip freeze of 177
+packages, node list, constraints, requirements, install log). Same torch/numpy constraints; after install
+torch 2.13.0+cu130 (CUDA available), torchvision 0.28.0+cu130, numpy 2.5.1, cv2 5.1.0 – unchanged.
+`pip check`: no broken requirements. All requirements/install.py files were read before running.
+
+| Node | Commit | Purpose | Classes |
+|---|---|---|---|
+| ComfyUI-WanVideoWrapper (kijai) | a7439db | Wan 2.x video models | 147 |
+| ComfyUI-LTXVideo (Lightricks) | ced6bad | LTX-Video | 55 |
+| ComfyUI-MMAudio (kijai) | 8eaeb72 | Sound from video | 4 |
+| ComfyUI-Impact-Pack / Subpack | cefd6ec / b4bf952 | Face/hand detailers, SEGS | 212 / 1 |
+| ComfyUI-Inspire-Pack | **874b10b (pinned)** | Regional prompts, batch helpers | 104 |
+| ComfyUI_LayerStyle | 653b30c | Compositing, masks, colour | 171 |
+| was-node-suite-comfyui | 075a2d1 | General image/text/video utilities | 726 |
+| ComfyUI-Easy-Use | f141539 | Simplified pipelines | 210 |
+| ComfyUI-Florence2 (kijai) | 9ece3de | Captioning, detection, OCR | 4 |
+| ComfyUI-segment-anything-2 (kijai) | 0c35fff | SAM2 video segmentation | 6 |
+| ComfyUI-RMBG | 42fad6e | Background removal | 50 |
+| ComfyUI-BrushNet | 505d8ef | Inpainting | 7 |
+| ComfyUI-SUPIR (kijai) | 99d49e9 | Photo restoration/upscale | 10 |
+| facerestore_cf | ff4d7a5 | CodeFormer/GFPGAN face restore | 3 |
+| ComfyUI-DDColor (kijai) | 30d5b8e | Colourise B/W photos | 1 |
+| ComfyUI-DepthAnythingV2 (kijai) | 5531878 | Depth maps | 2 |
+| ComfyUI_UltimateSDUpscale (+submodule) | a5547db | Tiled upscale | 4 |
+| ComfyUI-MultiGPU | 37a73fe | Offload/VRAM management | 70 |
+| ComfyUI-Crystools | 2f18256 | Resource monitor, metadata | 29 |
+| ComfyUI-Custom-Scripts | 609f3af | UI helpers | 13 |
+| comfyui-tooling-nodes (Acly) | c98cd88 | API-friendly load/send nodes for ZULA | 30 |
+
+Impact install scripts ran and downloaded 481 MB of small detection models (sam_vit_b 358 MB,
+face_yolov8m 50 MB, hand_yolov8s 21 MB, person_yolov8m-seg 52 MB) into `models\sams` and `models\ultralytics`.
+
+**Load test:** 0 import failures; `/object_info` = **3429 node classes** (was 1570).
+- Inspire-Pack HEAD (508e97d, 2026-11-30) imports `AttentionTensorContainer`, which this ComfyUI core
+  (700821e, 2026-07-15) lacks. Pinned to the previous commit 874b10b instead of updating ComfyUI core
+  (core update needs user approval). Updating the core later allows moving Inspire back to HEAD.
+- KJNodes logs `PatchTritonVAE requires triton` – only that optional node is affected; triton-windows not installed.
+- New packages of note: ultralytics (AGPL-3.0 – fine locally, matters if ZULA is distributed commercially),
+  spacy/stanza/argostranslate (pulled by tooling-nodes), pytorch-lightning, open-clip-torch.
+- No large video models downloaded: Wan/LTX/MMAudio/SUPIR weights are still needed (listed separately with sizes).
+
 ## 5. Dev tooling
 
 | Tool | Status |
