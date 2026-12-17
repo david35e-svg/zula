@@ -24,7 +24,7 @@ Status legend: ✅ done & tested · 🔧 in progress · ⏳ planned
 
 | Piece | Where | Tested |
 |---|---|---|
-| Templates (SDXL image; Wan 2.2 5B T2V/I2V; Wan 2.2 14B GGUF T2V/I2V with lightx2v 4-step) | `backend/zula/templates.py` | SDXL: real images twice (72 s and 88 s incl. model load, ComfyUI 0.28 and 0.49.2). Wan: waiting for model download |
+| Templates (SDXL image; Wan 2.2 5B T2V/I2V; Wan 2.2 14B GGUF T2V/I2V with lightx2v 4-step) | `backend/zula/templates.py` | SDXL: real images twice (72 s and 88 s incl. model load, ComfyUI 0.28 and 0.49.2). Wan 2.2 5B T2V: real 832×480, 49-frame h264 video in 270 s (≈150 s first model load, ≈90 s sampling at 20 steps). 5B I2V and 14B: models still downloading |
 | Runner: queue → /prompt → ws progress → /history → copy outputs to `projects/<id>/generated` → assets | `backend/zula/runner.py` | live + tests |
 | API: `/api/comfy/templates` (with missing models), `/api/generate`, `/api/jobs/{id}/cancel` (→ /interrupt), `/api/assets`, `/api/assets/upload`, `/api/assets/{id}/file`, `/api/comfy/start`, `/api/comfy/stop` | `backend/zula/main.py` | 21 pytest tests |
 | ComfyUI autostart with ZULA core | `comfy.start()` in lifespan, setting `comfy_autostart` | core restart started ComfyUI in ~45 s; stop/start via API |
