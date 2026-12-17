@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, AudioLines, Bot, Check, ChevronDown, Clapperboard, Clock3, Cpu, Download, Film, FolderOpen, Image, Layers3, Mic2, MoreHorizontal, Music2, Pause, Play, Plus, Radio, Redo2, Scissors, Search, Settings2, Sparkles, Square, Undo2, UploadCloud, WandSparkles, Workflow, ZoomIn, ZoomOut } from "lucide-react";
 
+declare global { interface Window { zulaDesktop?: { isDesktop: boolean; getBackendHealth: () => Promise<{ status?: string; service?: string }> } } }
 type Media = { id:string; file:File; url:string; kind:"video"|"image"|"audio"; duration?:number };
 const sections = [
   {label:"ראשי",icon:Layers3},{label:"עריכת וידאו",icon:Clapperboard},{label:"יצירת תמונות",icon:Image},
@@ -10,6 +11,7 @@ const sections = [
 const time = (s:number) => "00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
 function App(){
   const [active,setActive]=useState("עריכת וידאו");
+  const [backendStatus,setBackendStatus]=useState("בודק חיבור");
   const [media,setMedia]=useState<Media[]>([]);
   const [selected,setSelected]=useState("");
   const [playing,setPlaying]=useState(false);
@@ -22,6 +24,7 @@ function App(){
   const chosen=media.find(x=>x.id===selected) || media.find(x=>x.kind==="video") || media[0];
   const videos=media.filter(x=>x.kind==="video"), images=media.filter(x=>x.kind==="image"), audios=media.filter(x=>x.kind==="audio");
   useEffect(()=>()=>media.forEach(x=>URL.revokeObjectURL(x.url)),[]);
+  useEffect(()=>{let alive=true; const check=async()=>{try{const result=window.zulaDesktop?.isDesktop?await window.zulaDesktop.getBackendHealth():await fetch("http://127.0.0.1:8765/api/health").then(r=>r.json()); if(alive)setBackendStatus(result.status==="ok"?"מחובר":"ממתין");}catch{if(alive)setBackendStatus("לא מחובר");}}; void check(); const timer=window.setInterval(check,5000); return()=>{alive=false;window.clearInterval(timer)};},[]);
   const addFiles=(list:FileList|null)=>{
     if(!list)return;
     const next=Array.from(list).filter(f=>/^(video|image|audio)\//.test(f.type)).map(file=>({id:crypto.randomUUID(),file,url:URL.createObjectURL(file),kind:(file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":"audio") as Media["kind"]}));
@@ -40,7 +43,7 @@ function App(){
       <header className="topbar">
         <div className="top-left"><button className="new-project" onClick={()=>{setProject("פרויקט חדש");setMedia([]);setSelected("");}}><Plus size={16}/> יצירה חדשה</button><button className="top-action"><FolderOpen size={16}/> פתח</button><button className="top-action"><Download size={16}/> ייצוא</button><span className="top-separator"/><button className="square-action" title="ביטול"><Undo2 size={16}/></button><button className="square-action" title="ביצוע מחדש"><Redo2 size={16}/></button></div>
         <div className="project-title"><input value={project} onChange={e=>setProject(e.target.value)} aria-label="שם הפרויקט"/><ChevronDown size={14}/><small>פרויקט מקומי</small></div>
-        <div className="hardware"><i/> RTX 3070 · 8GB <span>●</span></div>
+        <div className="hardware"><i/> {backendStatus==="מחובר"?"שירות מקומי מחובר":backendStatus==="לא מחובר"?"השירות המקומי לא מחובר":"מתחבר לשירות המקומי"} <span>●</span></div>
       </header>
       <div className="editor">
         <div className="editor-heading"><div><div className="eyebrow">סביבת הפקה / וידאו</div><h1>{active==="עריכת וידאו"?"עריכת וידאו":active}</h1></div><div className="heading-meta"><span><i/> סביבת עריכה מקומית</span><button className="square-action"><MoreHorizontal size={18}/></button></div></div>
