@@ -1,0 +1,30 @@
+{
+  "requested": "xinntao/Real-ESRGAN",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:25+00:00",
+  "full_name": "xinntao/Real-ESRGAN",
+  "moved": false,
+  "description": "Real-ESRGAN aims at developing Practical Algorithms for General Image/Video Restoration.",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 38226,
+  "open_issues": 650,
+  "pushed_at": "2024-08-06T13:15:18Z",
+  "created_at": "2021-07-19T03:23:30Z",
+  "default_branch": "master",
+  "language": "Python",
+  "topics": [
+    "amine",
+    "denoise",
+    "esrgan",
+    "image-restoration",
+    "jpeg-compression",
+    "pytorch",
+    "real-esrgan",
+    "super-resolution"
+  ],
+  "homepage": ""
+}

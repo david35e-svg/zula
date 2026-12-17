@@ -1,0 +1,27 @@
+{
+  "requested": "mltframework/shotcut",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:18+00:00",
+  "full_name": "mltframework/shotcut",
+  "moved": false,
+  "description": "cross-platform (Qt), open-source (GPLv3) video editor",
+  "license_spdx": "GPL-3.0",
+  "license_name": "GNU General Public License v3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 15968,
+  "open_issues": 44,
+  "pushed_at": "2026-12-17T06:06:01Z",
+  "created_at": "2012-04-23T22:37:04Z",
+  "default_branch": "master",
+  "language": "C++",
+  "topics": [
+    "cross-platform",
+    "gplv3",
+    "mlt",
+    "shotcut",
+    "video-editor"
+  ],
+  "homepage": "https://www.shotcut.org"
+}

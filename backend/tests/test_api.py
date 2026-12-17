@@ -1,0 +1,161 @@
+import os
+import tempfile
+
+os.environ["ZULA_HOME"] = tempfile.mkdtemp(prefix="zula_test_")
+os.environ["ZULA_TOKEN"] = "test-token"
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+from starlette.websockets import WebSocketDisconnect  # noqa: E402
+
+from zula import db, hardware  # noqa: E402
+from zula.main import app  # noqa: E402
+
+
+def client(token="test-token"):
+    return TestClient(app, headers={"X-Zula-Token": token} if token else {})
+
+
+def test_health_and_home():
+    with client() as c:
+        r = c.get("/api/health")
+        assert r.status_code == 200 and r.json()["ok"]
+        assert r.json()["home"] == os.environ["ZULA_HOME"]
+
+
+def test_project_crud_keeps_files():
+    with client() as c:
+        r = c.post("/api/projects", json={"name": "  יום הולדת לאמא  ", "type": "film"})
+        assert r.status_code == 201
+        p = r.json()
+        assert p["name"] == "יום הולדת לאמא"
+        folder = os.path.join(os.environ["ZULA_HOME"], "projects", p["id"])
+        assert os.path.isdir(folder)
+        assert any(x["id"] == p["id"] for x in c.get("/api/projects").json())
+        r = c.patch(f"/api/projects/{p['id']}", json={"description": "סרט קולנועי"})
+        assert r.json()["description"] == "סרט קולנועי"
+        r = c.delete(f"/api/projects/{p['id']}")
+        assert r.json()["files_kept"] is True
+        assert os.path.isdir(folder), "deleting a project must not delete its folder"
+        assert c.get(f"/api/projects/{p['id']}").status_code == 404
+
+
+def test_timestamps_carry_utc_offset():
+    with client() as c:
+        p = c.post("/api/projects", json={"name": "tz"}).json()
+        assert p["updated_at"].endswith("+00:00")
+        assert c.get(f"/api/projects/{p['id']}").json()["created_at"].endswith("+00:00")
+        c.delete(f"/api/projects/{p['id']}")
+
+
+def test_project_validation():
+    with client() as c:
+        assert c.post("/api/projects", json={"name": ""}).status_code == 422
+        assert c.post("/api/projects", json={"name": "x", "type": "nope"}).status_code == 422
+
+
+def test_settings_roundtrip_and_validation():
+    with client() as c:
+        assert c.get("/api/settings").json()["language"] == "he"
+        assert c.patch("/api/settings", json={"language": "en"}).json()["language"] == "en"
+        assert c.patch("/api/settings", json={"language": "fr"}).status_code == 422
+        assert c.patch("/api/settings", json={"comfy_url": "not a url"}).status_code == 422
+        c.patch("/api/settings", json={"language": "he"})
+
+
+def test_comfy_offline_is_reported_honestly():
+    with client() as c:
+        c.patch("/api/settings", json={"comfy_url": "http://127.0.0.1:1"})
+        s = c.get("/api/comfy/status").json()
+        assert s["online"] is False
+        assert c.get("/api/comfy/models").status_code == 503
+        c.patch("/api/settings", json={"comfy_url": "http://127.0.0.1:8188"})
+
+
+def test_system_snapshot_shape():
+    s = hardware.snapshot()
+    assert s["ram"]["total_gb"] > 0 and s["cpu"]["threads"] > 0 and s["disks"]
+    assert s["profile"] in {"cloud", "local_lite", "local_balanced", "local_cinema"}
+
+
+def test_profile_rules():
+    assert hardware.profile_for(None) == "cloud"
+    assert hardware.profile_for(6144) == "local_lite"
+    assert hardware.profile_for(8192) == "local_balanced"
+    assert hardware.profile_for(24576) == "local_cinema"
+
+
+def test_backup_creates_file():
+    with client() as c:
+        r = c.post("/api/backup").json()
+        assert os.path.getsize(r["path"]) > 0
+
+
+def test_websocket_pushes_system():
+    with client() as c, c.websocket_connect("/ws?token=test-token") as ws:
+        msg = ws.receive_json()
+        assert msg["type"] == "system" and "ram" in msg["data"]
+
+
+# ---------- security ----------
+
+def test_api_requires_token():
+    with client(token=None) as c:
+        assert c.get("/api/projects").status_code == 401
+        assert c.post("/api/projects", json={"name": "x"}).status_code == 401
+    with client(token="wrong") as c:
+        assert c.get("/api/health").status_code == 401
+
+
+def test_websocket_rejects_missing_token_and_foreign_origin():
+    with client() as c:
+        with pytest.raises(WebSocketDisconnect):
+            with c.websocket_connect("/ws") as ws:
+                ws.receive_json()
+        with pytest.raises(WebSocketDisconnect):
+            with c.websocket_connect("/ws?token=test-token", headers={"origin": "https://evil.example"}) as ws:
+                ws.receive_json()
+
+
+def test_cors_only_for_known_origins():
+    with client() as c:
+        pre = {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type,x-zula-token"}
+        bad = c.options("/api/projects", headers={"Origin": "https://evil.example", **pre})
+        assert "access-control-allow-origin" not in bad.headers
+        for origin in ("null", "file://"):
+            r = c.options("/api/projects", headers={"Origin": origin, **pre})
+            assert "access-control-allow-origin" not in r.headers
+        good = c.options("/api/projects", headers={"Origin": "app://zula", **pre})
+        assert good.headers.get("access-control-allow-origin") == "app://zula"
+
+
+def test_token_file_is_per_user_and_owner_only(monkeypatch, tmp_path):
+    import subprocess
+    import sys
+    from zula import config
+    monkeypatch.delenv("ZULA_TOKEN")
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setenv("HOME", str(tmp_path))
+    t = config.token()
+    p = config.token_path()
+    assert p.is_relative_to(tmp_path) and len(t) >= 40
+    assert config.token() == t, "token must be stable once created"
+    if sys.platform == "win32":
+        acl = subprocess.run(["icacls", str(p)], capture_output=True, text=True).stdout
+        grants = [l for l in acl.splitlines()[0:5] if ":(" in l]
+        assert len(grants) == 1 and os.environ["USERNAME"].lower() in grants[0].lower(), acl
+    else:
+        assert (p.stat().st_mode & 0o777) == 0o600
+
+
+def test_dns_rebinding_host_rejected():
+    with client() as c:
+        assert c.get("/api/health", headers={"Host": "attacker.example"}).status_code == 400
+
+
+def test_comfy_url_must_be_loopback():
+    with client() as c:
+        for url in ("http://169.254.169.254/", "http://192.168.1.5:8188", "http://example.com"):
+            assert c.patch("/api/settings", json={"comfy_url": url}).status_code == 422
+        assert c.patch("/api/settings", json={"comfy_url": "http://localhost:8188"}).status_code == 200
+        c.patch("/api/settings", json={"comfy_url": "http://127.0.0.1:8188"})

@@ -1,0 +1,29 @@
+{
+  "requested": "Ardour/ardour",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:44+00:00",
+  "full_name": "Ardour/ardour",
+  "moved": false,
+  "description": "Mirror of Ardour Source Code",
+  "license_spdx": "NOASSERTION",
+  "license_name": "Other",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 5521,
+  "open_issues": 50,
+  "pushed_at": "2026-12-17T12:22:01Z",
+  "created_at": "2013-03-13T17:23:57Z",
+  "default_branch": "master",
+  "language": "C++",
+  "topics": [
+    "audio",
+    "c-plus-plus",
+    "daw",
+    "jack",
+    "lv2",
+    "midi",
+    "vst"
+  ],
+  "homepage": "http://ardour.org"
+}

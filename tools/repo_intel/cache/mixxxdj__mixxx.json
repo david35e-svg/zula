@@ -1,0 +1,31 @@
+{
+  "requested": "mixxxdj/mixxx",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:45+00:00",
+  "full_name": "mixxxdj/mixxx",
+  "moved": false,
+  "description": "Mixxx is Free DJ software that gives you everything you need to perform live mixes.",
+  "license_spdx": "NOASSERTION",
+  "license_name": "Other",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 7534,
+  "open_issues": 3071,
+  "pushed_at": "2026-12-17T16:09:29Z",
+  "created_at": "2013-05-17T15:14:38Z",
+  "default_branch": "main",
+  "language": "C++",
+  "topics": [
+    "audio",
+    "dj",
+    "hid",
+    "linux",
+    "mac",
+    "midi",
+    "music",
+    "qt",
+    "windows"
+  ],
+  "homepage": "http://mixxx.org"
+}
