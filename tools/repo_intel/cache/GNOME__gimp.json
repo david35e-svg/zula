@@ -1,0 +1,21 @@
+{
+  "requested": "GNOME/gimp",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:20+00:00",
+  "full_name": "GNOME/gimp",
+  "moved": false,
+  "description": "Read-only mirror of https://gitlab.gnome.org/GNOME/gimp",
+  "license_spdx": "NOASSERTION",
+  "license_name": "Other",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 6670,
+  "open_issues": 0,
+  "pushed_at": "2026-12-17T15:55:02Z",
+  "created_at": "2012-06-03T13:37:45Z",
+  "default_branch": "master",
+  "language": "C",
+  "topics": [],
+  "homepage": "https://gitlab.gnome.org/GNOME/gimp"
+}

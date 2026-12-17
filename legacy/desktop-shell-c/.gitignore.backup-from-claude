@@ -1,0 +1,18 @@
+node_modules/
+dist/
+out/
+release/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.db
+*.log
+ZULA_DATA/
+
+# Desktop app
+desktop/node_modules/
+desktop/dist/
+desktop/*.tsbuildinfo
+desktop/.vite/

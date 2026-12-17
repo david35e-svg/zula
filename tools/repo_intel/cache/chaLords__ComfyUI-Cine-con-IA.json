@@ -1,0 +1,27 @@
+{
+  "requested": "chaLords/ComfyUI-Cine-con-IA",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:35+00:00",
+  "full_name": "chaLords/ComfyUI-Cine-con-IA",
+  "moved": false,
+  "description": "Cinematic ComfyUI video nodes · Nodos cinematográficos para video con IA",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 1,
+  "open_issues": 0,
+  "pushed_at": "2026-10-08T00:38:59Z",
+  "created_at": "2026-09-17T21:13:56Z",
+  "default_branch": "main",
+  "language": "JavaScript",
+  "topics": [
+    "ai-video",
+    "comfyui",
+    "comfyui-nodes",
+    "minimax-h3",
+    "video"
+  ],
+  "homepage": "https://www.youtube.com/@cineconia.oficial"
+}

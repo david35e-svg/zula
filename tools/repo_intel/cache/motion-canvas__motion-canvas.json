@@ -1,0 +1,25 @@
+{
+  "requested": "motion-canvas/motion-canvas",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:15+00:00",
+  "full_name": "motion-canvas/motion-canvas",
+  "moved": false,
+  "description": "Visualize Your Ideas With Code",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 21286,
+  "open_issues": 182,
+  "pushed_at": "2026-07-02T20:01:32Z",
+  "created_at": "2022-08-03T16:30:14Z",
+  "default_branch": "main",
+  "language": "TypeScript",
+  "topics": [
+    "animation",
+    "presentation",
+    "visualization"
+  ],
+  "homepage": "https://motion-canvas.io"
+}

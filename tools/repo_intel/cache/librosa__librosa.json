@@ -1,0 +1,28 @@
+{
+  "requested": "librosa/librosa",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:50+00:00",
+  "full_name": "librosa/librosa",
+  "moved": false,
+  "description": "Python library for audio and music analysis",
+  "license_spdx": "ISC",
+  "license_name": "ISC License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 10184,
+  "open_issues": 40,
+  "pushed_at": "2026-12-17T13:16:43Z",
+  "created_at": "2012-10-20T14:21:01Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+    "audio",
+    "dsp",
+    "librosa",
+    "music",
+    "python",
+    "scipy"
+  ],
+  "homepage": "https://librosa.org/"
+}

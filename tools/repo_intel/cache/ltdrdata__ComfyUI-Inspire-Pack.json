@@ -1,0 +1,21 @@
+{
+  "requested": "ltdrdata/ComfyUI-Inspire-Pack",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:41+00:00",
+  "full_name": "ltdrdata/ComfyUI-Inspire-Pack",
+  "moved": false,
+  "description": "This repository offers various extension nodes for ComfyUI. Nodes here have different characteristics compared to those in the ComfyUI Impact Pack. The Impact Pack has become too large now...",
+  "license_spdx": "GPL-3.0",
+  "license_name": "GNU General Public License v3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 832,
+  "open_issues": 19,
+  "pushed_at": "2026-12-13T03:49:36Z",
+  "created_at": "2023-09-01T12:13:26Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [],
+  "homepage": null
+}

@@ -1,0 +1,26 @@
+{
+  "requested": "xiph/rnnoise",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:53+00:00",
+  "full_name": "xiph/rnnoise",
+  "moved": false,
+  "description": "Recurrent neural network for audio noise reduction",
+  "license_spdx": "BSD-3-Clause",
+  "license_name": "BSD 3-Clause \"New\" or \"Revised\" License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 6005,
+  "open_issues": 209,
+  "pushed_at": "2025-02-22T23:58:31Z",
+  "created_at": "2017-08-03T06:34:37Z",
+  "default_branch": "main",
+  "language": "C",
+  "topics": [
+    "audio",
+    "c",
+    "noise-reduction",
+    "rnn"
+  ],
+  "homepage": ""
+}

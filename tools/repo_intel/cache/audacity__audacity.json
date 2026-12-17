@@ -1,0 +1,29 @@
+{
+  "requested": "audacity/audacity",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:43+00:00",
+  "full_name": "audacity/audacity",
+  "moved": false,
+  "description": "Audio Editor                                     ",
+  "license_spdx": "NOASSERTION",
+  "license_name": "Other",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 19365,
+  "open_issues": 1995,
+  "pushed_at": "2026-12-17T15:54:17Z",
+  "created_at": "2015-03-26T10:46:17Z",
+  "default_branch": "master",
+  "language": "C++",
+  "topics": [
+    "audio",
+    "cross-platform",
+    "editor",
+    "gplv2",
+    "qt-application",
+    "qt-qml",
+    "wxwidgets-applications"
+  ],
+  "homepage": "https://www.audacityteam.org/manual/getting-started/"
+}

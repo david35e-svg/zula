@@ -1,0 +1,25 @@
+{
+  "requested": "hakimel/reveal.js",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:12+00:00",
+  "full_name": "hakimel/reveal.js",
+  "moved": false,
+  "description": "The HTML Presentation Framework",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 72789,
+  "open_issues": 953,
+  "pushed_at": "2026-09-30T19:38:13Z",
+  "created_at": "2011-06-07T18:54:22Z",
+  "default_branch": "master",
+  "language": "JavaScript",
+  "topics": [
+    "presentations",
+    "slides",
+    "slideshow"
+  ],
+  "homepage": "https://revealjs.com"
+}

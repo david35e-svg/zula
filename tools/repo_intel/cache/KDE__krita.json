@@ -1,0 +1,21 @@
+{
+  "requested": "KDE/krita",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:21+00:00",
+  "full_name": "KDE/krita",
+  "moved": false,
+  "description": "Krita is a free and open source cross-platform application that offers an end-to-end solution for creating digital art files from scratch built on the KDE and Qt frameworks.",
+  "license_spdx": "GPL-3.0",
+  "license_name": "GNU General Public License v3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 10977,
+  "open_issues": 0,
+  "pushed_at": "2026-12-17T03:46:37Z",
+  "created_at": "2015-10-09T19:24:19Z",
+  "default_branch": "master",
+  "language": "C++",
+  "topics": [],
+  "homepage": "https://invent.kde.org/graphics/krita"
+}

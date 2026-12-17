@@ -1,0 +1,21 @@
+{
+  "requested": "kijai/ComfyUI-KJNodes",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:31+00:00",
+  "full_name": "kijai/ComfyUI-KJNodes",
+  "moved": false,
+  "description": "Various custom nodes for ComfyUI",
+  "license_spdx": "GPL-3.0",
+  "license_name": "GNU General Public License v3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 3540,
+  "open_issues": 413,
+  "pushed_at": "2026-12-15T10:45:18Z",
+  "created_at": "2023-09-28T10:30:20Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [],
+  "homepage": null
+}

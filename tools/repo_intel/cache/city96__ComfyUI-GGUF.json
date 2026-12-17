@@ -1,0 +1,21 @@
+{
+  "requested": "city96/ComfyUI-GGUF",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:39+00:00",
+  "full_name": "city96/ComfyUI-GGUF",
+  "moved": false,
+  "description": "GGUF Quantization support for native ComfyUI models",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 4348,
+  "open_issues": 256,
+  "pushed_at": "2026-01-12T13:02:18Z",
+  "created_at": "2024-08-15T03:26:26Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [],
+  "homepage": null
+}

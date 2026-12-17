@@ -1,0 +1,27 @@
+{
+  "requested": "LMMS/lmms",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:45+00:00",
+  "full_name": "LMMS/lmms",
+  "moved": false,
+  "description": "Cross-platform music production software",
+  "license_spdx": "GPL-2.0",
+  "license_name": "GNU General Public License v2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 10840,
+  "open_issues": 1508,
+  "pushed_at": "2026-12-17T07:10:11Z",
+  "created_at": "2014-01-09T20:43:43Z",
+  "default_branch": "master",
+  "language": "C++",
+  "topics": [
+    "daw",
+    "hacktoberfest",
+    "midi",
+    "music",
+    "songs"
+  ],
+  "homepage": "https://lmms.io"
+}

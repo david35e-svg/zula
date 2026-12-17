@@ -1,0 +1,29 @@
+{
+  "requested": "TencentARC/GFPGAN",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:26+00:00",
+  "full_name": "TencentARC/GFPGAN",
+  "moved": false,
+  "description": "GFPGAN aims at developing Practical Algorithms for Real-world Face Restoration.",
+  "license_spdx": "NOASSERTION",
+  "license_name": "Other",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 37732,
+  "open_issues": 406,
+  "pushed_at": "2024-07-26T18:44:02Z",
+  "created_at": "2021-03-19T06:18:20Z",
+  "default_branch": "master",
+  "language": "Python",
+  "topics": [
+    "deep-learning",
+    "face-restoration",
+    "gan",
+    "gfpgan",
+    "image-restoration",
+    "pytorch",
+    "super-resolution"
+  ],
+  "homepage": ""
+}

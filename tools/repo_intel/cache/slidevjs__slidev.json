@@ -1,0 +1,28 @@
+{
+  "requested": "slidevjs/slidev",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:12+00:00",
+  "full_name": "slidevjs/slidev",
+  "moved": false,
+  "description": "Presentation Slides for Developers",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 49870,
+  "open_issues": 63,
+  "pushed_at": "2026-12-17T01:52:35Z",
+  "created_at": "2021-04-24T01:25:23Z",
+  "default_branch": "main",
+  "language": "TypeScript",
+  "topics": [
+    "markdown",
+    "presentation",
+    "slides",
+    "vite",
+    "vue",
+    "vueuse"
+  ],
+  "homepage": "https://sli.dev"
+}

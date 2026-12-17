@@ -1,0 +1,25 @@
+{
+  "requested": "RawTherapee/RawTherapee",
+  "http_status": 200,
+  "verified_at": "2026-12-17T16:54:23+00:00",
+  "full_name": "RawTherapee/RawTherapee",
+  "moved": false,
+  "description": "A powerful cross-platform raw photo processing program",
+  "license_spdx": "GPL-3.0",
+  "license_name": "GNU General Public License v3.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 4341,
+  "open_issues": 1071,
+  "pushed_at": "2026-11-29T19:36:59Z",
+  "created_at": "2015-08-11T11:54:01Z",
+  "default_branch": "dev",
+  "language": "C++",
+  "topics": [
+    "photography",
+    "raw",
+    "rawtherapee"
+  ],
+  "homepage": "https://rawtherapee.com"
+}

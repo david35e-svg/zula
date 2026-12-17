@@ -1,0 +1,21 @@
+{
+  "requested": "SWivid/F5-TTS",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:20:03+00:00",
+  "full_name": "SWivid/F5-TTS",
+  "moved": false,
+  "description": "Official code for \"F5-TTS: A Fairytaler that Fakes Fluent and Faithful Speech with Flow Matching\"",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 15772,
+  "open_issues": 72,
+  "pushed_at": "2026-12-08T07:35:00Z",
+  "created_at": "2024-10-08T13:36:55Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [],
+  "homepage": "https://arxiv.org/abs/2410.06885"
+}
