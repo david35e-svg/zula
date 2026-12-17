@@ -1,41 +1,72 @@
-import { useState } from "react";
-import { Activity, AudioLines, Clapperboard, Command, Cpu, Film, Gauge, Grid2X2, HardDrive, Image, Layers3, Mic2, MonitorPlay, Moon, Radio, Search, Settings2, ShieldAlert, Sparkles, TerminalSquare, WandSparkles, Waves, Zap } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Activity, AudioLines, Clapperboard, Cpu, Film, Gauge, Grid2X2, HardDrive, Image, Layers3, Mic2, MonitorPlay, Radio, Search, Settings2, Sparkles, TerminalSquare, WandSparkles, Waves, Zap, Upload, Play, Scissors, Download, Bot, Workflow, FolderOpen, Plus, SlidersHorizontal } from "lucide-react";
 
+type MediaFile = { id: string; file: File; url: string; kind: "video" | "image" | "audio" };
 const nav = [
-  { section: "COMMAND", items: [{ label: "Overview", icon: Grid2X2 }, { label: "Projects", icon: Layers3 }, { label: "AI Engines", icon: Cpu }] },
-  { section: "PRODUCTION", items: [{ label: "Film Factory", icon: Clapperboard }, { label: "Visual Lab", icon: Image }, { label: "Sound Lab", icon: AudioLines }, { label: "Voice & Dubbing", icon: Mic2 }, { label: "Radio / Podcast", icon: Radio }] },
-  { section: "SYSTEM", items: [{ label: "Asset Vault", icon: HardDrive }, { label: "Terminal", icon: TerminalSquare }, { label: "Settings", icon: Settings2 }] }
+  { title: "ראשי", icon: Grid2X2 },
+  { title: "פרויקטים", icon: Layers3 },
+  { title: "עריכת וידאו", icon: Clapperboard },
+  { title: "מעבדת תמונות", icon: Image },
+  { title: "מעבדת סאונד", icon: AudioLines },
+  { title: "קריינות ודיבוב", icon: Mic2 },
+  { title: "רדיו ופודקאסט", icon: Radio },
+  { title: "מאגר נכסים", icon: HardDrive },
+  { title: "מנועי AI", icon: Cpu },
+  { title: "מסוף פקודות", icon: TerminalSquare },
+  { title: "הגדרות", icon: Settings2 }
 ];
 
 function App() {
-  const [active, setActive] = useState("Overview");
-  const [command, setCommand] = useState("");
-  return <div className="shell">
+  const [active, setActive] = useState("ראשי");
+  const [files, setFiles] = useState<MediaFile[]>([]);
+  const [selected, setSelected] = useState<string>("");
+  const [autoMode, setAutoMode] = useState("שיפור אוטומטי");
+  const [projectName, setProjectName] = useState("פרויקט חדש");
+  const selectedFile = files.find(f => f.id === selected) || files.find(f => f.kind === "video");
+  const videos = files.filter(f => f.kind === "video");
+  const images = files.filter(f => f.kind === "image");
+  const audios = files.filter(f => f.kind === "audio");
+  useEffect(() => () => files.forEach(f => URL.revokeObjectURL(f.url)), []);
+  const addFiles = (list: FileList | null) => {
+    if (!list) return;
+    const added = Array.from(list).filter(f => f.type.startsWith("video/") || f.type.startsWith("image/") || f.type.startsWith("audio/")).map(file => ({
+      id: crypto.randomUUID(), file, url: URL.createObjectURL(file),
+      kind: (file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : "audio") as MediaFile["kind"]
+    }));
+    setFiles(old => [...old, ...added]);
+    if (added.length) setSelected(added[0].id);
+  };
+  const formatSize = (n: number) => n < 1024 * 1024 ? (n / 1024).toFixed(0) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB";
+
+  return <div className="app-shell" dir="rtl">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><span>Z</span></div><div><div className="brand-name">ZULA<span className="brand-dot">.</span></div><div className="brand-sub">CREATIVE COMMAND</div></div></div>
-      <div className="system-state"><span className="pulse" /> SYSTEM ONLINE <span className="state-code">SYS/001</span></div>
-      <div className="nav-scroll">{nav.map(group => <div className="nav-group" key={group.section}><div className="nav-heading">{group.section}</div>{group.items.map(item => <button key={item.label} onClick={() => setActive(item.label)} className={active === item.label ? "nav-item active" : "nav-item"}><item.icon size={17}/><span>{item.label}</span>{item.label === "Sound Lab" && <i className="nav-live"/>}</button>)}</div>)}</div>
-      <div className="sidebar-bottom"><div className="operator"><div className="operator-avatar">OP</div><div><b>OPERATOR</b><small>LOCAL WORKSTATION</small></div><span className="online-dot"/></div><div className="version">ZULA CORE <span>v0.1.0 // PRE-ALPHA</span></div></div>
+      <div className="brand"><div className="brand-mark">ז</div><div><div className="brand-name">ZULA</div><div className="brand-sub">סטודיו יצירתי מבוסס בינה מלאכותית</div></div></div>
+      <div className="system-state"><i/> המערכת המקומית מוכנה</div>
+      <nav>{nav.map(item => <button key={item.title} className={active === item.title ? "nav-item active" : "nav-item"} onClick={() => setActive(item.title)}><item.icon size={17}/><span>{item.title}</span></button>)}</nav>
+      <div className="sidebar-bottom"><span className="online-dot"/> תחנת עבודה מקומית <small>גרסה 0.1 · סביבת פיתוח</small></div>
     </aside>
     <main className="main">
-      <header className="topbar"><div className="breadcrumb"><span>ROOT</span><b>/</b>{active.toUpperCase()}</div><div className="top-actions"><div className="clock-status"><span className="pulse"/> LOCAL NODE ACTIVE</div><button className="icon-button" aria-label="Search"><Search size={17}/></button><button className="icon-button" aria-label="Settings"><Settings2 size={17}/></button><div className="top-avatar">Z</div></div></header>
-      <div className="content">
-        <div className="eyebrow"><span className="eyebrow-line"/> CENTRAL OPERATIONS <span className="eyebrow-id">NO. 0001 / CONTROL ROOM</span></div>
-        <section className="hero">
-          <div className="hero-copy"><div className="hero-tag"><ShieldAlert size={13}/> RESTRICTED CREATIVE ENVIRONMENT</div><h1>MAKE THE<br/><em>IMPOSSIBLE</em><br/>REAL.</h1><p className="hero-description">One command center. Every medium. Absolute creative control.</p><div className="hero-buttons"><button className="primary-button" onClick={() => setActive("Projects")}><Sparkles size={15}/> NEW PRODUCTION <span>↗</span></button><button className="secondary-button" onClick={() => setActive("AI Engines")}><Activity size={15}/> SYSTEM DIAGNOSTICS</button></div></div>
-          <div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="sigil"><div className="sigil-inner">Z</div><div className="sigil-cross"/></div><div className="art-label art-top">FIG. 001 — THE CORE</div><div className="art-label art-bottom">CREATION IS CONTROL</div><div className="art-coordinate">31°46' N<br/>35°12' E</div></div>
-        </section>
-        <div className="section-row"><div><div className="section-kicker">LIVE TELEMETRY</div><h2>System overview<span>.</span></h2></div><div className="updated"><span className="pulse"/> MONITORING LOCAL ENVIRONMENT</div></div>
-        <section className="metrics">
-          <div className="metric-card"><div className="metric-top"><span>PROCESSING CORE</span><Cpu size={16}/></div><div className="metric-value">--<small>%</small></div><div className="metric-foot"><span className="muted">Awaiting hardware bridge</span><span className="metric-icon"><Gauge size={14}/></span></div><div className="meter"><i style={{width:"8%"}}/></div></div>
-          <div className="metric-card"><div className="metric-top"><span>GPU MEMORY</span><Zap size={16}/></div><div className="metric-value">--<small> GB</small></div><div className="metric-foot"><span className="muted">RTX detection pending</span><span className="metric-icon"><Activity size={14}/></span></div><div className="meter"><i style={{width:"4%"}}/></div></div>
-          <div className="metric-card"><div className="metric-top"><span>ACTIVE JOBS</span><Waves size={16}/></div><div className="metric-value">00<small> / 08</small></div><div className="metric-foot"><span className="muted">Queue is standing by</span><span className="metric-icon"><Layers3 size={14}/></span></div><div className="meter"><i style={{width:"0%"}}/></div></div>
-          <div className="metric-card"><div className="metric-top"><span>LOCAL STORAGE</span><HardDrive size={16}/></div><div className="metric-value">--<small> TB</small></div><div className="metric-foot"><span className="muted">Storage scan pending</span><span className="metric-icon"><MonitorPlay size={14}/></span></div><div className="meter"><i style={{width:"0%"}}/></div></div>
-        </section>
-        <section className="lower-grid"><div className="panel activity-panel"><div className="panel-heading"><div><span className="section-kicker">PRODUCTION PIPELINE</span><h3>Launch a department</h3></div><span className="panel-index">01—06</span></div><div className="department-grid">{[{name:"Film Factory",desc:"Cinematic production",icon:Film,code:"VID"},{name:"Visual Lab",desc:"Image generation & design",icon:WandSparkles,code:"IMG"},{name:"Sound Lab",desc:"Audio, music & mastering",icon:AudioLines,code:"SND"},{name:"Voice & Dubbing",desc:"Hebrew voice intelligence",icon:Mic2,code:"VOX"},{name:"Radio / Podcast",desc:"Broadcast & spoken media",icon:Radio,code:"AIR"},{name:"Presentations",desc:"Motion & storytelling",icon:Clapperboard,code:"MOT"}].map(d=><button className="department" key={d.code} onClick={()=>setActive(d.name)}><div className="department-icon"><d.icon size={19}/></div><div className="department-copy"><b>{d.name}</b><small>{d.desc}</small></div><span className="department-code">{d.code}</span><span className="department-arrow">↗</span></button>)}</div></div>
-          <div className="panel terminal-panel"><div className="panel-heading"><div><span className="section-kicker">DIRECT ACCESS</span><h3>Command terminal</h3></div><TerminalSquare size={18}/></div><div className="terminal-window"><div className="terminal-bar"><span/><span/><span/><small>ZULA SHELL // LOCAL</small></div><div className="terminal-body"><div className="terminal-line"><b>zula@local</b>:~$ <span>system ready</span></div><div className="terminal-muted">Type a command to explore the interface.</div><form onSubmit={e=>{e.preventDefault();if(command.trim()){setActive(command.trim());setCommand("");}}}><label>zula@local:~$ </label><input value={command} onChange={e=>setCommand(e.target.value)} placeholder="enter command..." aria-label="Terminal command"/><button aria-label="Run command">↵</button></form></div></div><div className="terminal-note"><span className="pulse"/> VISUAL SHELL PREVIEW — ENGINE NOT CONNECTED</div></div></section>
-        <footer><span>ZULA // CREATIVE COMMAND</span><span>BUILT FOR THE OBSESSED <b>✳</b></span><span>LOCAL FIRST · CLOUD WHEN NEEDED</span></footer>
-      </div>
+      <header className="topbar"><div className="breadcrumb">ZULA <span>/</span> {active}</div><div className="top-actions"><span className="local-status"><i/> מצב מקומי</span><button className="icon-button" aria-label="חיפוש"><Search size={17}/></button><button className="icon-button" aria-label="הגדרות" onClick={() => setActive("הגדרות")}><Settings2 size={17}/></button></div></header>
+      {active === "עריכת וידאו" ? <section className="editor-page">
+        <div className="page-heading"><div><div className="eyebrow">סביבת הפקה · וידאו</div><h1>עריכת וידאו</h1><p>סביבת עבודה אחת לחומרי גלם, עריכה, שיפור ואוטומציות AI.</p></div><div className="heading-actions"><button className="btn secondary"><FolderOpen size={16}/> פתיחת פרויקט</button><button className="btn primary"><Plus size={16}/> פרויקט חדש</button></div></div>
+        <div className="project-strip"><label>שם הפרויקט</label><input value={projectName} onChange={e=>setProjectName(e.target.value)}/><span className="project-state">נשמר מקומית לאחר חיבור מנגנון הפרויקטים</span></div>
+        <div className="editor-layout">
+          <section className="editor-main">
+            <div className="preview-panel"><div className="panel-title"><b>תצוגה מקדימה</b><span>נגן מדיה</span></div><div className="preview-stage">{selectedFile?.kind === "video" ? <video src={selectedFile.url} controls /> : selectedFile?.kind === "image" ? <img src={selectedFile.url} /> : <div className="empty-preview"><MonitorPlay size={42}/><b>בחר קובץ להצגה</b><span>העלה סרטון או תמונה כדי להתחיל</span></div>}</div><div className="preview-controls"><span>{selectedFile?.file.name || "אין מדיה נבחרת"}</span><span>תצוגה מקדימה מקומית</span></div></div>
+            <div className="timeline-panel"><div className="panel-title"><b>ציר זמן</b><div className="timeline-actions"><button className="mini-btn"><Scissors size={14}/> חיתוך</button><button className="mini-btn"><SlidersHorizontal size={14}/> התאמות</button><button className="mini-btn"><Play size={14}/> הפעלה</button></div></div><div className="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>{[{name:"וידאו 1",items:videos,cls:"video-clip"},{name:"תמונות",items:images,cls:"image-clip"},{name:"אודיו",items:audios,cls:"audio-clip"}].map(track=><div className="track" key={track.name}><div className="track-label">{track.name}</div><div className="track-content">{track.items.map(f=><button key={f.id} className={track.cls} onClick={()=>setSelected(f.id)} title={f.file.name}>{f.file.name}</button>)}{!track.items.length && <span className="track-empty">גרור לכאן קבצים מהספרייה</span>}</div></div>)}</div>
+          </section>
+          <aside className="editor-side">
+            <div className="side-card"><div className="panel-title"><b>ספריית מדיה</b><span>{files.length} קבצים</span></div><label className="upload-zone"><Upload size={23}/><b>העלאת תמונות וסרטונים</b><span>אפשר לבחור מספר קבצים יחד</span><input type="file" accept="video/*,image/*,audio/*" multiple onChange={e=>addFiles(e.target.files)}/></label><div className="media-list">{files.map(f=><button key={f.id} className={selected===f.id?"media-row chosen":"media-row"} onClick={()=>setSelected(f.id)}><span className="media-type">{f.kind==="video"?"וידאו":f.kind==="image"?"תמונה":"אודיו"}</span><span className="media-name">{f.file.name}<small>{formatSize(f.file.size)}</small></span></button>)}{!files.length && <div className="no-files">הקבצים שתעלה יופיעו כאן.</div>}</div></div>
+            <div className="side-card ai-card"><div className="panel-title"><b><Bot size={16}/> סוכן AI לעריכה</b><span className="planned">ממשק ראשוני</span></div><p>בחר משימה לסוכן. הפעלת עיבוד בפועל תחובר למנועי ZULA ול-ComfyUI בשלבים הבאים.</p><select value={autoMode} onChange={e=>setAutoMode(e.target.value)}><option>שיפור אוטומטי</option><option>יצירת סרטון מתמונות</option><option>הסרת רקע</option><option>כתוביות ותמלול בעברית</option><option>עריכת סרטון לפי תיאור</option><option>התאמת צבע ותאורה</option><option>איתור וחיתוך רגעים חשובים</option><option>שיפור חדות והגדלה</option></select><textarea placeholder="תאר לסוכן מה תרצה ליצור או לשנות..."/><button className="btn primary full" disabled><Sparkles size={16}/> שליחת משימה לסוכן AI</button><small className="disabled-note">הסוכן יופעל לאחר חיבור מנוע המשימות והמודלים.</small></div>
+          </aside>
+        </div>
+        <div className="automation-row"><div><Workflow size={19}/><div><b>אוטומציות הפקה</b><small>תבניות עבודה, פעולות סדרתיות ותור עיבוד</small></div></div><span>בתכנון חיבור למנוע האוטומציות</span><button className="btn secondary" disabled>ניהול תהליכים</button></div>
+      </section> : <div className="content">
+        <div className="eyebrow">סביבת עבודה יצירתית</div><section className="welcome"><div><h1>יוצרים. עורכים. <em>מפיקים.</em></h1><p>כל כלי היצירה שלך במקום אחד — בסביבת עבודה מקומית ומאוחדת.</p><button className="btn primary" onClick={()=>setActive("עריכת וידאו")}><Clapperboard size={16}/> פתיחת סביבת עריכת וידאו</button></div><div className="welcome-mark">Z</div></section>
+        <div className="section-row"><div><div className="eyebrow">מחלקות היצירה</div><h2>כל הכלים במקום אחד</h2></div><span className="subtle">בחר מחלקה כדי להתחיל לעבוד</span></div>
+        <div className="department-grid">{[{name:"עריכת וידאו",desc:"ציר זמן, חיתוך, קומפוזיציה ואוטומציות",icon:Film},{name:"מעבדת תמונות",desc:"יצירה, עיצוב, שיפור ועיבוד תמונה",icon:WandSparkles},{name:"מעבדת סאונד",desc:"עריכה, ניקוי, מיקס ומאסטרינג",icon:AudioLines},{name:"קריינות ודיבוב",desc:"הקלטה, תמלול, קריינות ודיבוב",icon:Mic2},{name:"רדיו ופודקאסט",desc:"הפקה, שידור ועריכת פרקים",icon:Radio},{name:"מנועי AI",desc:"ניהול מודלים וחיבור מנועי יצירה",icon:Cpu}].map(d=><button className="department" key={d.name} onClick={()=>setActive(d.name)}><d.icon size={20}/><span><b>{d.name}</b><small>{d.desc}</small></span><span className="arrow">←</span></button>)}</div>
+        <div className="system-note"><Activity size={17}/><span><b>חיבורי מערכת</b><small>נתוני חומרה, ComfyUI ותור המשימות יוצגו לאחר חיבור שירותי הרקע. אין כאן נתוני ניטור מדומים.</small></span></div>
+      </div>}
     </main>
   </div>;
 }
