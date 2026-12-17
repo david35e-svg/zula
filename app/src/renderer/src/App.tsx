@@ -10,6 +10,7 @@ import Projects from './pages/Projects'
 import Comfy from './pages/Comfy'
 import SettingsPage from './pages/Settings'
 import InDevelopment from './pages/InDevelopment'
+import VideoEditor from './pages/VideoEditor'
 
 export default function App() {
   const { t, lang, setLang } = useI18n()
@@ -28,6 +29,8 @@ export default function App() {
         return <Comfy status={comfy.status} refresh={comfy.refresh} />
       case 'settings':
         return <SettingsPage />
+      case 'editor':
+        return <VideoEditor />
       default:
         return <InDevelopment item={current} />
     }
@@ -69,6 +72,7 @@ export default function App() {
                     <Icon className="relative size-[17px] shrink-0" strokeWidth={1.6} />
                     <span className="relative flex-1 truncate">{t(item.label)}</span>
                     {!item.ready && <span className="relative rounded px-1.5 py-px text-[9.5px] text-ink-500 ring-1 ring-ink-700">{t('status.dev')}</span>}
+                    {item.early && <span className="relative rounded px-1.5 py-px text-[9.5px] text-gold-500 ring-1 ring-gold-700/60">{t('status.early')}</span>}
                   </button>
                 )
               })}

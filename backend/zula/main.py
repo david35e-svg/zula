@@ -187,6 +187,65 @@ def delete_project(pid: str):
         return {"deleted": pid, "files_kept": True}
 
 
+# ---------- jobs (carried over from the ChatGPT prototype's /api/jobs, on the shared jobs table) ----------
+
+JobCategory = Literal["video", "image", "audio", "automation", "other"]
+
+
+class JobIn(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    category: JobCategory = "other"
+    details: str = Field(default="", max_length=4000)
+    project_id: str | None = None
+
+
+def _job_dict(j: db.Job) -> dict:
+    return {"id": j.id, "title": j.params.get("title", ""), "category": j.kind, "status": j.status,
+            "progress": j.progress, "engine": j.engine, "project_id": j.project_id,
+            "details": j.params.get("details", ""), "error": j.error,
+            "created_at": _iso(j.created_at), "finished_at": _iso(j.finished_at) if j.finished_at else None}
+
+
+@app.get("/api/jobs")
+def list_jobs(project_id: str | None = None, limit: int = 100):
+    with db.session() as s:
+        q = select(db.Job).order_by(db.Job.created_at.desc()).limit(max(1, min(limit, 500)))
+        if project_id:
+            q = q.where(db.Job.project_id == project_id)
+        return [_job_dict(j) for j in s.scalars(q)]
+
+
+@app.post("/api/jobs", status_code=201)
+def create_job(body: JobIn):
+    """Records a job in the queue. No engine runs it yet – workers arrive with the ComfyUI bridge (phase 4)."""
+    title = body.title.strip()
+    if not title:
+        raise HTTPException(422, "Job title cannot be empty")
+    with db.session() as s:
+        if body.project_id:
+            _get_project(s, body.project_id)
+        j = db.Job(kind=body.category, engine="manual", project_id=body.project_id,
+                   params={"title": title, "details": body.details})
+        s.add(j)
+        s.commit()
+        log.info("job queued %s %r", j.id, title)
+        return _job_dict(j)
+
+
+@app.post("/api/jobs/{jid}/cancel")
+def cancel_job(jid: str):
+    with db.session() as s:
+        j = s.get(db.Job, jid)
+        if not j:
+            raise HTTPException(404, "job not found")
+        if j.status not in ("queued", "running"):
+            raise HTTPException(409, f"job is already {j.status}")
+        j.status = "cancelled"
+        j.finished_at = datetime.now(timezone.utc)
+        s.commit()
+        return _job_dict(j)
+
+
 @app.get("/api/comfy/status")
 async def comfy_status():
     return await comfy.status()

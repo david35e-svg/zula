@@ -31,5 +31,14 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
+  },
+  "build": {
+    "//": "Installer config carried over from legacy/chatgpt-prototype (NSIS). electron-builder is added and the Python core bundled in phase 9.",
+    "appId": "com.zula.studio",
+    "productName": "ZULA",
+    "directories": { "output": "release" },
+    "files": ["out/**/*", "package.json"],
+    "win": { "target": ["nsis"], "artifactName": "ZULA-Setup-${version}.${ext}" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
   }
 }

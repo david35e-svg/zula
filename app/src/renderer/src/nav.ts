@@ -21,7 +21,7 @@ export type Route =
   | 'dashboard' | 'projects' | 'film' | 'storyboard' | 'character' | 'editor' | 'presentation'
   | 'visual' | 'restoration' | 'sound' | 'vault' | 'comfy' | 'cloud' | 'settings'
 
-export type NavItem = { id: Route; label: I18nKey; icon: LucideIcon; ready: boolean; phase?: number; blurb?: string }
+export type NavItem = { id: Route; label: I18nKey; icon: LucideIcon; ready: boolean; early?: boolean; phase?: number; blurb?: string }
 
 export const NAV: { group: I18nKey; items: NavItem[] }[] = [
   {
@@ -37,7 +37,7 @@ export const NAV: { group: I18nKey; items: NavItem[] }[] = [
       { id: 'film', label: 'nav.film', icon: Clapperboard, ready: false, phase: 14 },
       { id: 'storyboard', label: 'nav.storyboard', icon: LayoutPanelTop, ready: false, phase: 9 },
       { id: 'character', label: 'nav.character', icon: UserRound, ready: false, phase: 9 },
-      { id: 'editor', label: 'nav.editor', icon: Film, ready: false, phase: 10 },
+      { id: 'editor', label: 'nav.editor', icon: Film, ready: true, early: true, phase: 10 },
       { id: 'presentation', label: 'nav.presentation', icon: Presentation, ready: false, phase: 12 }
     ]
   },

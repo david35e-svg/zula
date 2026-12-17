@@ -97,6 +97,22 @@ def test_websocket_pushes_system():
         assert msg["type"] == "system" and "ram" in msg["data"]
 
 
+def test_jobs_create_list_cancel():
+    with client() as c:
+        p = c.post("/api/projects", json={"name": "jobs"}).json()
+        j = c.post("/api/jobs", json={"title": "  שיפור וידאו  ", "category": "video", "project_id": p["id"]}).json()
+        assert j["title"] == "שיפור וידאו" and j["status"] == "queued" and j["category"] == "video"
+        assert j["created_at"].endswith("+00:00")
+        assert any(x["id"] == j["id"] for x in c.get(f"/api/jobs?project_id={p['id']}").json())
+        r = c.post(f"/api/jobs/{j['id']}/cancel")
+        assert r.json()["status"] == "cancelled" and r.json()["finished_at"]
+        assert c.post(f"/api/jobs/{j['id']}/cancel").status_code == 409
+        assert c.post("/api/jobs", json={"title": "   "}).status_code == 422
+        assert c.post("/api/jobs", json={"title": "x", "category": "nope"}).status_code == 422
+        assert c.post("/api/jobs", json={"title": "x", "project_id": "missing"}).status_code == 404
+        c.delete(f"/api/projects/{p['id']}")
+
+
 # ---------- security ----------
 
 def test_api_requires_token():
