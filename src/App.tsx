@@ -1,72 +1,87 @@
-import { useEffect, useMemo, useState } from "react";
-import { Activity, AudioLines, Clapperboard, Cpu, Film, Gauge, Grid2X2, HardDrive, Image, Layers3, Mic2, MonitorPlay, Radio, Search, Settings2, Sparkles, TerminalSquare, WandSparkles, Waves, Zap, Upload, Play, Scissors, Download, Bot, Workflow, FolderOpen, Plus, SlidersHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Activity, AudioLines, Bot, Check, ChevronDown, Clapperboard, Clock3, Cpu, Download, Film, FolderOpen, Image, Layers3, Mic2, MoreHorizontal, Music2, Pause, Play, Plus, Radio, Redo2, Scissors, Search, Settings2, Sparkles, Square, Undo2, UploadCloud, WandSparkles, Workflow, ZoomIn, ZoomOut } from "lucide-react";
 
-type MediaFile = { id: string; file: File; url: string; kind: "video" | "image" | "audio" };
-const nav = [
-  { title: "ראשי", icon: Grid2X2 },
-  { title: "פרויקטים", icon: Layers3 },
-  { title: "עריכת וידאו", icon: Clapperboard },
-  { title: "מעבדת תמונות", icon: Image },
-  { title: "מעבדת סאונד", icon: AudioLines },
-  { title: "קריינות ודיבוב", icon: Mic2 },
-  { title: "רדיו ופודקאסט", icon: Radio },
-  { title: "מאגר נכסים", icon: HardDrive },
-  { title: "מנועי AI", icon: Cpu },
-  { title: "מסוף פקודות", icon: TerminalSquare },
-  { title: "הגדרות", icon: Settings2 }
+type Media = { id:string; file:File; url:string; kind:"video"|"image"|"audio"; duration?:number };
+const sections = [
+  {label:"ראשי",icon:Layers3},{label:"עריכת וידאו",icon:Clapperboard},{label:"יצירת תמונות",icon:Image},
+  {label:"עריכת סאונד",icon:AudioLines},{label:"קריינות ודיבוב",icon:Mic2},{label:"רדיו ופודקאסט",icon:Radio},
+  {label:"סוכני AI",icon:Bot},{label:"אוטומציות",icon:Workflow},{label:"פרויקטים",icon:FolderOpen},{label:"הגדרות",icon:Settings2}
 ];
-
-function App() {
-  const [active, setActive] = useState("ראשי");
-  const [files, setFiles] = useState<MediaFile[]>([]);
-  const [selected, setSelected] = useState<string>("");
-  const [autoMode, setAutoMode] = useState("שיפור אוטומטי");
-  const [projectName, setProjectName] = useState("פרויקט חדש");
-  const selectedFile = files.find(f => f.id === selected) || files.find(f => f.kind === "video");
-  const videos = files.filter(f => f.kind === "video");
-  const images = files.filter(f => f.kind === "image");
-  const audios = files.filter(f => f.kind === "audio");
-  useEffect(() => () => files.forEach(f => URL.revokeObjectURL(f.url)), []);
-  const addFiles = (list: FileList | null) => {
-    if (!list) return;
-    const added = Array.from(list).filter(f => f.type.startsWith("video/") || f.type.startsWith("image/") || f.type.startsWith("audio/")).map(file => ({
-      id: crypto.randomUUID(), file, url: URL.createObjectURL(file),
-      kind: (file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : "audio") as MediaFile["kind"]
-    }));
-    setFiles(old => [...old, ...added]);
-    if (added.length) setSelected(added[0].id);
+const time = (s:number) => "00:"+String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+function App(){
+  const [active,setActive]=useState("עריכת וידאו");
+  const [media,setMedia]=useState<Media[]>([]);
+  const [selected,setSelected]=useState("");
+  const [playing,setPlaying]=useState(false);
+  const [task,setTask]=useState("שיפור וידאו אוטומטי");
+  const [prompt,setPrompt]=useState("");
+  const [project,setProject]=useState("פרויקט חדש");
+  const [zoom,setZoom]=useState(1);
+  const [playhead,setPlayhead]=useState(7);
+  const videoRef=useRef<HTMLVideoElement>(null);
+  const chosen=media.find(x=>x.id===selected) || media.find(x=>x.kind==="video") || media[0];
+  const videos=media.filter(x=>x.kind==="video"), images=media.filter(x=>x.kind==="image"), audios=media.filter(x=>x.kind==="audio");
+  useEffect(()=>()=>media.forEach(x=>URL.revokeObjectURL(x.url)),[]);
+  const addFiles=(list:FileList|null)=>{
+    if(!list)return;
+    const next=Array.from(list).filter(f=>/^(video|image|audio)\//.test(f.type)).map(file=>({id:crypto.randomUUID(),file,url:URL.createObjectURL(file),kind:(file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":"audio") as Media["kind"]}));
+    setMedia(old=>[...old,...next]); if(next[0])setSelected(next[0].id);
   };
-  const formatSize = (n: number) => n < 1024 * 1024 ? (n / 1024).toFixed(0) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB";
-
-  return <div className="app-shell" dir="rtl">
-    <aside className="sidebar">
-      <div className="brand"><div className="brand-mark">ז</div><div><div className="brand-name">ZULA</div><div className="brand-sub">סטודיו יצירתי מבוסס בינה מלאכותית</div></div></div>
-      <div className="system-state"><i/> המערכת המקומית מוכנה</div>
-      <nav>{nav.map(item => <button key={item.title} className={active === item.title ? "nav-item active" : "nav-item"} onClick={() => setActive(item.title)}><item.icon size={17}/><span>{item.title}</span></button>)}</nav>
-      <div className="sidebar-bottom"><span className="online-dot"/> תחנת עבודה מקומית <small>גרסה 0.1 · סביבת פיתוח</small></div>
+  const runPreview=()=>{if(!videoRef.current)return;if(playing){videoRef.current.pause();setPlaying(false)}else{void videoRef.current.play();setPlaying(true)}};
+  const selectMedia=(m:Media)=>{setSelected(m.id);setPlayhead(0);setPlaying(false)};
+  return <div className="zula" dir="rtl">
+    <aside className="rail">
+      <div className="logo"><span>ז</span><b>ZULA</b><small>סטודיו יצירתי</small></div>
+      <div className="rail-status"><i/> מקומי</div>
+      <nav>{sections.map(s=><button key={s.label} className={active===s.label?"rail-link active":"rail-link"} onClick={()=>setActive(s.label)}><s.icon size={18}/><span>{s.label}</span></button>)}</nav>
+      <div className="rail-bottom"><span className="green-dot"/> סביבת עבודה מקומית <small>גרסה 0.1 · בפיתוח</small></div>
     </aside>
-    <main className="main">
-      <header className="topbar"><div className="breadcrumb">ZULA <span>/</span> {active}</div><div className="top-actions"><span className="local-status"><i/> מצב מקומי</span><button className="icon-button" aria-label="חיפוש"><Search size={17}/></button><button className="icon-button" aria-label="הגדרות" onClick={() => setActive("הגדרות")}><Settings2 size={17}/></button></div></header>
-      {active === "עריכת וידאו" ? <section className="editor-page">
-        <div className="page-heading"><div><div className="eyebrow">סביבת הפקה · וידאו</div><h1>עריכת וידאו</h1><p>סביבת עבודה אחת לחומרי גלם, עריכה, שיפור ואוטומציות AI.</p></div><div className="heading-actions"><button className="btn secondary"><FolderOpen size={16}/> פתיחת פרויקט</button><button className="btn primary"><Plus size={16}/> פרויקט חדש</button></div></div>
-        <div className="project-strip"><label>שם הפרויקט</label><input value={projectName} onChange={e=>setProjectName(e.target.value)}/><span className="project-state">נשמר מקומית לאחר חיבור מנגנון הפרויקטים</span></div>
-        <div className="editor-layout">
-          <section className="editor-main">
-            <div className="preview-panel"><div className="panel-title"><b>תצוגה מקדימה</b><span>נגן מדיה</span></div><div className="preview-stage">{selectedFile?.kind === "video" ? <video src={selectedFile.url} controls /> : selectedFile?.kind === "image" ? <img src={selectedFile.url} /> : <div className="empty-preview"><MonitorPlay size={42}/><b>בחר קובץ להצגה</b><span>העלה סרטון או תמונה כדי להתחיל</span></div>}</div><div className="preview-controls"><span>{selectedFile?.file.name || "אין מדיה נבחרת"}</span><span>תצוגה מקדימה מקומית</span></div></div>
-            <div className="timeline-panel"><div className="panel-title"><b>ציר זמן</b><div className="timeline-actions"><button className="mini-btn"><Scissors size={14}/> חיתוך</button><button className="mini-btn"><SlidersHorizontal size={14}/> התאמות</button><button className="mini-btn"><Play size={14}/> הפעלה</button></div></div><div className="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span></div>{[{name:"וידאו 1",items:videos,cls:"video-clip"},{name:"תמונות",items:images,cls:"image-clip"},{name:"אודיו",items:audios,cls:"audio-clip"}].map(track=><div className="track" key={track.name}><div className="track-label">{track.name}</div><div className="track-content">{track.items.map(f=><button key={f.id} className={track.cls} onClick={()=>setSelected(f.id)} title={f.file.name}>{f.file.name}</button>)}{!track.items.length && <span className="track-empty">גרור לכאן קבצים מהספרייה</span>}</div></div>)}</div>
+    <main className="workspace">
+      <header className="topbar">
+        <div className="top-left"><button className="new-project" onClick={()=>{setProject("פרויקט חדש");setMedia([]);setSelected("");}}><Plus size={16}/> יצירה חדשה</button><button className="top-action"><FolderOpen size={16}/> פתח</button><button className="top-action"><Download size={16}/> ייצוא</button><span className="top-separator"/><button className="square-action" title="ביטול"><Undo2 size={16}/></button><button className="square-action" title="ביצוע מחדש"><Redo2 size={16}/></button></div>
+        <div className="project-title"><input value={project} onChange={e=>setProject(e.target.value)} aria-label="שם הפרויקט"/><ChevronDown size={14}/><small>פרויקט מקומי</small></div>
+        <div className="hardware"><i/> RTX 3070 · 8GB <span>●</span></div>
+      </header>
+      <div className="editor">
+        <div className="editor-heading"><div><div className="eyebrow">סביבת הפקה / וידאו</div><h1>{active==="עריכת וידאו"?"עריכת וידאו":active}</h1></div><div className="heading-meta"><span><i/> סביבת עריכה מקומית</span><button className="square-action"><MoreHorizontal size={18}/></button></div></div>
+        <div className="edit-grid">
+          <section className="media-panel panel">
+            <div className="panel-head"><b>ספריית מדיה</b><span>{media.length} קבצים</span></div>
+            <label className="upload-button"><UploadCloud size={17}/> העלאת קבצים<input type="file" accept="video/*,image/*,audio/*" multiple onChange={e=>addFiles(e.target.files)}/></label>
+            <div className="media-tabs"><span className="selected-tab">הכול</span><span>וידאו</span><span>תמונות</span><span>אודיו</span></div>
+            <div className="media-items">{media.map(m=><button key={m.id} className={selected===m.id?"media-card picked":"media-card"} onClick={()=>selectMedia(m)}>{m.kind==="image"?<img src={m.url}/>:m.kind==="video"?<video src={m.url}/>:<div className="audio-thumb"><Music2 size={22}/></div>}<span>{m.file.name}</span><small>{(m.file.size/1048576).toFixed(1)} MB</small></button>)}
+              {!media.length&&<div className="empty-library"><Image size={25}/><b>ספריית המדיה ריקה</b><span>העלה תמונות, סרטונים או קובצי קול כדי להתחיל</span></div>}</div>
+            <div className="library-footer"><FolderOpen size={14}/> קבצים שנבחרו בפרויקט זה</div>
           </section>
-          <aside className="editor-side">
-            <div className="side-card"><div className="panel-title"><b>ספריית מדיה</b><span>{files.length} קבצים</span></div><label className="upload-zone"><Upload size={23}/><b>העלאת תמונות וסרטונים</b><span>אפשר לבחור מספר קבצים יחד</span><input type="file" accept="video/*,image/*,audio/*" multiple onChange={e=>addFiles(e.target.files)}/></label><div className="media-list">{files.map(f=><button key={f.id} className={selected===f.id?"media-row chosen":"media-row"} onClick={()=>setSelected(f.id)}><span className="media-type">{f.kind==="video"?"וידאו":f.kind==="image"?"תמונה":"אודיו"}</span><span className="media-name">{f.file.name}<small>{formatSize(f.file.size)}</small></span></button>)}{!files.length && <div className="no-files">הקבצים שתעלה יופיעו כאן.</div>}</div></div>
-            <div className="side-card ai-card"><div className="panel-title"><b><Bot size={16}/> סוכן AI לעריכה</b><span className="planned">ממשק ראשוני</span></div><p>בחר משימה לסוכן. הפעלת עיבוד בפועל תחובר למנועי ZULA ול-ComfyUI בשלבים הבאים.</p><select value={autoMode} onChange={e=>setAutoMode(e.target.value)}><option>שיפור אוטומטי</option><option>יצירת סרטון מתמונות</option><option>הסרת רקע</option><option>כתוביות ותמלול בעברית</option><option>עריכת סרטון לפי תיאור</option><option>התאמת צבע ותאורה</option><option>איתור וחיתוך רגעים חשובים</option><option>שיפור חדות והגדלה</option></select><textarea placeholder="תאר לסוכן מה תרצה ליצור או לשנות..."/><button className="btn primary full" disabled><Sparkles size={16}/> שליחת משימה לסוכן AI</button><small className="disabled-note">הסוכן יופעל לאחר חיבור מנוע המשימות והמודלים.</small></div>
+          <section className="preview-column">
+            <div className="preview-panel panel">
+              <div className="panel-head"><b>תצוגה מקדימה</b><div className="preview-tools"><span>איכות תצוגה: מלאה</span><span>16:9⌄</span></div></div>
+              <div className="preview-screen">{chosen?.kind==="video"?<video ref={videoRef} src={chosen.url} onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onTimeUpdate={e=>setPlayhead(e.currentTarget.currentTime)} controls={false}/>:chosen?.kind==="image"?<img src={chosen.url}/>:<div className="preview-empty"><Film size={42}/><b>תצוגת הפרויקט</b><span>בחר סרטון או תמונה מספריית המדיה</span></div>}</div>
+              <div className="player-controls"><span>{time(playhead)} / {chosen?.kind==="video"&&videoRef.current?time(videoRef.current.duration||0):"00:00:00"}</span><div><button onClick={()=>setPlayhead(0)}><Square size={14}/></button><button className="play-button" onClick={runPreview}>{playing?<Pause size={16}/>:<Play size={16}/>}</button><button onClick={()=>{if(videoRef.current)videoRef.current.currentTime+=5}}><span>+5</span></button></div><span className="preview-state">תצוגה מקומית</span></div>
+            </div>
+            <div className="properties-panel panel"><div className="panel-head"><b>מאפייני קליפ</b><span>התאמות בסיסיות</span></div><div className="property-grid"><label>מיקום X<input defaultValue="0"/></label><label>מיקום Y<input defaultValue="0"/></label><label>קנה מידה<input defaultValue="100%"/></label><label>סיבוב<input defaultValue="0°"/></label></div><div className="property-note">כלי שינוי מתקדמים יחוברו למנוע העריכה בהמשך.</div></div>
+          </section>
+          <aside className="ai-panel panel">
+            <div className="panel-head"><b><Sparkles size={16}/> סוכן AI – העוזר החכם</b><span className="beta">בתהליך חיבור</span></div>
+            <p>תאר מה תרצה ליצור או לשנות. הסוכן יוכל לתכנן רצף פעולות ולהפעיל כלים תואמים לאחר חיבור מנועי העיבוד.</p>
+            <select value={task} onChange={e=>setTask(e.target.value)}><option>שיפור וידאו אוטומטי</option><option>יצירת סרטון מתמונות</option><option>הוספת כתוביות בעברית</option><option>איתור רגעים חשובים</option><option>הסרת רקע</option><option>תיקון צבע ותאורה</option><option>שיפור חדות והגדלה</option><option>עריכה לפי תיאור חופשי</option></select>
+            <textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="לדוגמה: צור סרטון קצר וקצבי מהתמונות, הוסף מעברים וכתוביות בעברית..."/>
+            <button className="ai-submit" disabled><Sparkles size={15}/> הכנת משימה לסוכן</button>
+            <div className="ai-divider"/>
+            <div className="panel-head"><b>כלי עבודה מהירים</b></div>
+            {[["שיפור וידאו אוטומטי",WandSparkles],["יצירת סרטון מתמונות",Image],["כתוביות ותמלול",Mic2],["חיתוך והסרת קטעים",Scissors],["תיקון צבע ותאורה",Activity],["איתור רגעים חשובים",Clock3]].map(([name,Icon]:any)=><button className="quick-tool" key={name}><Icon size={15}/>{name}<span>›</span></button>)}
+            <div className="ai-foot"><Bot size={15}/> פעולות AI יופעלו לאחר חיבור מנועי ZULA</div>
           </aside>
         </div>
-        <div className="automation-row"><div><Workflow size={19}/><div><b>אוטומציות הפקה</b><small>תבניות עבודה, פעולות סדרתיות ותור עיבוד</small></div></div><span>בתכנון חיבור למנוע האוטומציות</span><button className="btn secondary" disabled>ניהול תהליכים</button></div>
-      </section> : <div className="content">
-        <div className="eyebrow">סביבת עבודה יצירתית</div><section className="welcome"><div><h1>יוצרים. עורכים. <em>מפיקים.</em></h1><p>כל כלי היצירה שלך במקום אחד — בסביבת עבודה מקומית ומאוחדת.</p><button className="btn primary" onClick={()=>setActive("עריכת וידאו")}><Clapperboard size={16}/> פתיחת סביבת עריכת וידאו</button></div><div className="welcome-mark">Z</div></section>
-        <div className="section-row"><div><div className="eyebrow">מחלקות היצירה</div><h2>כל הכלים במקום אחד</h2></div><span className="subtle">בחר מחלקה כדי להתחיל לעבוד</span></div>
-        <div className="department-grid">{[{name:"עריכת וידאו",desc:"ציר זמן, חיתוך, קומפוזיציה ואוטומציות",icon:Film},{name:"מעבדת תמונות",desc:"יצירה, עיצוב, שיפור ועיבוד תמונה",icon:WandSparkles},{name:"מעבדת סאונד",desc:"עריכה, ניקוי, מיקס ומאסטרינג",icon:AudioLines},{name:"קריינות ודיבוב",desc:"הקלטה, תמלול, קריינות ודיבוב",icon:Mic2},{name:"רדיו ופודקאסט",desc:"הפקה, שידור ועריכת פרקים",icon:Radio},{name:"מנועי AI",desc:"ניהול מודלים וחיבור מנועי יצירה",icon:Cpu}].map(d=><button className="department" key={d.name} onClick={()=>setActive(d.name)}><d.icon size={20}/><span><b>{d.name}</b><small>{d.desc}</small></span><span className="arrow">←</span></button>)}</div>
-        <div className="system-note"><Activity size={17}/><span><b>חיבורי מערכת</b><small>נתוני חומרה, ComfyUI ותור המשימות יוצגו לאחר חיבור שירותי הרקע. אין כאן נתוני ניטור מדומים.</small></span></div>
-      </div>}
+        <section className="timeline-panel panel">
+          <div className="timeline-head"><div><b>ציר זמן</b><small>עריכה רב־מסלולית</small></div><div className="timeline-tools"><button><Scissors size={14}/> חיתוך</button><button><Plus size={14}/> הוסף מסלול</button><button onClick={()=>setZoom(Math.min(1.8,zoom+.15))}><ZoomIn size={14}/></button><button onClick={()=>setZoom(Math.max(.6,zoom-.15))}><ZoomOut size={14}/></button></div></div>
+          <div className="ruler"><div className="track-name">זמן</div><div className="ruler-marks">{Array.from({length:9},(_,i)=><span key={i}>{time(i*10)}</span>)}</div></div>
+          {[{label:"וידאו 1",items:videos,cls:"clip-video",ico:Film},{label:"וידאו 2 / תמונות",items:images,cls:"clip-image",ico:Image},{label:"כותרות",items:[],cls:"clip-title",ico:Layers3},{label:"אודיו",items:audios,cls:"clip-audio",ico:Music2}].map((track,i)=><div className="track-row" key={track.label}><div className="track-name"><track.ico size={14}/>{track.label}</div><div className="track-lane">{track.items.map(m=><button key={m.id} className={track.cls} style={{width:Math.max(105,Math.min(260,m.file.size/15000))*zoom}} onClick={()=>selectMedia(m)} title={m.file.name}>{m.file.name}</button>)}{!track.items.length&&<span className="lane-placeholder">{i===2?"הוסף כותרת למסלול":"גרור לכאן קובץ מספריית המדיה"}</span>}</div></div>)}
+          <div className="timeline-bottom"><span>סמן הזמן: {time(playhead)}</span><span>מסלולים: 4</span><span>זום: {Math.round(zoom*100)}%</span></div>
+        </section>
+        <div className="automation-bar"><div className="automation-title"><Workflow size={18}/><span><b>זרימת עבודה אוטומטית</b><small>ייבוא מדיה ← ניתוח AI ← עריכה ← בדיקה ← ייצוא</small></span></div><div className="automation-status"><i/> מנגנון האוטומציות טרם חובר</div><button disabled>ניהול תהליכים</button></div>
+        <footer><span>ZULA · סביבת יצירה מקומית</span><span>כלי עריכה ומנועי AI יחוברו בשלבי הפיתוח הבאים</span><span>עברית · RTL</span></footer>
+      </div>
     </main>
   </div>;
 }
