@@ -164,6 +164,18 @@ def test_upload_asset_copies_and_serves_file(tmp_path):
         assert any(x["id"] == a["id"] for x in c.get("/api/assets").json())
 
 
+def test_comfy_output_names_cannot_escape_project_folder(tmp_path):
+    from zula.runner import safe_output_path
+    ok = safe_output_path(tmp_path, "job1", "zula/sdxl_00001_.png")
+    assert ok.parent == tmp_path and ok.name == "job1_sdxl_00001_.png"
+    for bad in ("..\\..\\evil.png", "../../../Windows/x.exe", "C:\\x\\run.bat", "noext", ".."):
+        try:
+            p = safe_output_path(tmp_path, "job1", bad)
+        except ValueError:
+            continue
+        assert p.resolve().parent == tmp_path.resolve() and p.suffix in (".png",), bad
+
+
 def test_comfy_path_must_be_a_portable_install(tmp_path):
     with client() as c:
         assert c.patch("/api/settings", json={"comfy_path": str(tmp_path)}).status_code == 422

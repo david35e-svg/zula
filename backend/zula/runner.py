@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -65,6 +66,22 @@ def _unique(path: Path) -> Path:
         if not p.exists():
             return p
     raise RuntimeError("no free file name")
+
+
+OUTPUT_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".mp4", ".webm", ".mov", ".mkv", ".wav", ".mp3", ".flac"}
+
+
+def safe_output_path(dest_dir: Path, job_id: str, filename: str) -> Path:
+    """File names come from ComfyUI (any custom node), so treat them as untrusted: base name only,
+    known media extension, and the final path must stay inside dest_dir."""
+    name = re.sub(r"[^\w\-. ]", "_", filename.replace("\\", "/").rsplit("/", 1)[-1]).strip(". ")
+    ext = Path(name).suffix.lower()
+    if not name or ext not in OUTPUT_EXT:
+        raise ValueError(f"unexpected output file from ComfyUI: {filename!r}")
+    dest = _unique(dest_dir / f"{job_id}_{name}")
+    if not dest.resolve().is_relative_to(dest_dir.resolve()):
+        raise ValueError(f"output path escapes the project folder: {filename!r}")
+    return dest
 
 
 def project_dir(project_id: str | None) -> Path:
@@ -151,7 +168,7 @@ async def _run(job: db.Job) -> None:
             r = await c.get(f"{url}/view", params={"filename": item["filename"], "subfolder": item.get("subfolder", ""),
                                                    "type": "output"}, timeout=300)
             r.raise_for_status()
-            dest = _unique(dest_dir / f"{job.id}_{item['filename']}")
+            dest = safe_output_path(dest_dir, job.id, item["filename"])
             dest.write_bytes(r.content)
             kind = "video" if dest.suffix.lower() in (".mp4", ".webm", ".mov", ".gif") else "image"
             with db.session() as s:
