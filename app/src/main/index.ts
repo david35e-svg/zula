@@ -22,7 +22,19 @@ function readToken(): string {
 
 function backendDir(): string {
   // dev: C:\ZULA\app -> C:\ZULA\backend ; packaged builds will ship the core under resources/
-  const candidates = [resolve(app.getAppPath(), '..', 'backend'), join(process.resourcesPath ?? '', 'backend')]
+  // installed builds (before the core is bundled in phase 9): the `zula` CLI records where the core lives
+  let recorded = ''
+  try {
+    recorded = readFileSync(join(process.env.LOCALAPPDATA ?? '', 'ZULA', 'backend_path'), 'utf-8').trim()
+  } catch {
+    /* not recorded yet */
+  }
+  const candidates = [
+    resolve(app.getAppPath(), '..', 'backend'),
+    join(process.resourcesPath ?? '', 'backend'),
+    ...(process.env.ZULA_BACKEND_DIR ? [process.env.ZULA_BACKEND_DIR] : []),
+    ...(recorded ? [recorded] : [])
+  ]
   return candidates.find((d) => existsSync(join(d, '.venv', 'Scripts', 'python.exe'))) ?? candidates[0]
 }
 

@@ -1,0 +1,27 @@
+{
+  "requested": "m-bain/whisperX",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:19:58+00:00",
+  "full_name": "m-bain/whisperX",
+  "moved": false,
+  "description": "WhisperX:  Automatic Speech Recognition with Word-level Timestamps (& Diarization)",
+  "license_spdx": "BSD-2-Clause",
+  "license_name": "BSD 2-Clause \"Simplified\" License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 26901,
+  "open_issues": 242,
+  "pushed_at": "2026-11-21T12:32:21Z",
+  "created_at": "2022-12-09T02:34:23Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+    "asr",
+    "speech",
+    "speech-recognition",
+    "speech-to-text",
+    "whisper"
+  ],
+  "homepage": ""
+}

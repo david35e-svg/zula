@@ -11,6 +11,7 @@ import Comfy from './pages/Comfy'
 import SettingsPage from './pages/Settings'
 import InDevelopment from './pages/InDevelopment'
 import VideoEditor from './pages/VideoEditor'
+import Generate from './pages/Generate'
 
 export default function App() {
   const { t, lang, setLang } = useI18n()
@@ -31,6 +32,8 @@ export default function App() {
         return <SettingsPage />
       case 'editor':
         return <VideoEditor />
+      case 'visual':
+        return <Generate comfy={comfy.status} />
       default:
         return <InDevelopment item={current} />
     }

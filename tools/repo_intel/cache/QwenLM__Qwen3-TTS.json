@@ -1,0 +1,21 @@
+{
+  "requested": "QwenLM/Qwen3-TTS",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:20:07+00:00",
+  "full_name": "QwenLM/Qwen3-TTS",
+  "moved": false,
+  "description": "Qwen3-TTS is an open-source series of TTS models developed by the Qwen team at Alibaba Cloud, supporting stable, expressive, and streaming speech generation, free-form voice design, and vivid voice cloning.",
+  "license_spdx": "Apache-2.0",
+  "license_name": "Apache License 2.0",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 15175,
+  "open_issues": 66,
+  "pushed_at": "2026-03-17T06:38:41Z",
+  "created_at": "2026-01-21T06:41:32Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [],
+  "homepage": null
+}

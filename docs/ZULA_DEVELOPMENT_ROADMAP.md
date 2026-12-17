@@ -4,12 +4,12 @@ Status legend: ✅ done & tested · 🔧 in progress · ⏳ planned
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Audit, hardware, repository intelligence, architecture docs | 🔧 (24 of 80 repos await GitHub API reset / `gh auth login`) |
-| 1b | ComfyUI video node pack (VHS, KJNodes, RIFE, GGUF, AnimateDiff, ControlNet) | 🔧 installed, load test pending |
+| 1 | Audit, hardware, repository intelligence, architecture docs | ✅ all 80 repos fetched and assessed |
+| 1b | ComfyUI node packs (31 packs, 3819 node classes on ComfyUI 0.49.2) + triton | ✅ load test: 0 failures |
 | 2 | Desktop foundation: Electron+React shell, FastAPI core, SQLite, projects, settings, he/en, logging, `zula` CLI | ✅ 2026-12-17 (see below) |
 | 3 | Control Room dashboard (live hardware + ComfyUI status) | ✅ basic version 2026-12-17; recent media & job queue come with phases 4–5 |
-| 4 | ComfyUI Bridge (health, models, nodes, queue, ws progress, outputs, interrupt) | ⏳ |
-| 5 | First real workflow: SDXL text-to-image (Juggernaut XL) → preview → saved to Asset Vault | ⏳ |
+| 4 | ComfyUI Bridge (templates, queue, ws progress, outputs, interrupt, start/stop/autostart) + Visual Lab screen | ✅ 2026-12-17 (see below) |
+| 5 | First real workflow: SDXL text-to-image → preview → saved to project | ✅ generated in the app; full Asset Vault screen still ⏳ |
 | 6 | Repository Intelligence screen inside the app | ⏳ |
 | 7 | Photo Restoration (Real-ESRGAN/GFPGAN/CodeFormer via ComfyUI) | ⏳ |
 | 8 | Image-to-video / text-to-video (Wan 2.2 GGUF + lightx2v, needs model download approval) | ⏳ |
@@ -19,6 +19,20 @@ Status legend: ✅ done & tested · 🔧 in progress · ⏳ planned
 | 12 | Presentation Studio (Remotion/PptxGenJS) | ⏳ |
 | 13 | Cloud Engine | ⏳ |
 | 14 | Flagship: birthday film for the user's mother | ⏳ |
+
+## Phase 4 – ComfyUI bridge (2026-12-17)
+
+| Piece | Where | Tested |
+|---|---|---|
+| Templates (SDXL image; Wan 2.2 5B T2V/I2V; Wan 2.2 14B GGUF T2V/I2V with lightx2v 4-step) | `backend/zula/templates.py` | SDXL: real images twice (72 s and 88 s incl. model load, ComfyUI 0.28 and 0.49.2). Wan: waiting for model download |
+| Runner: queue → /prompt → ws progress → /history → copy outputs to `projects/<id>/generated` → assets | `backend/zula/runner.py` | live + tests |
+| API: `/api/comfy/templates` (with missing models), `/api/generate`, `/api/jobs/{id}/cancel` (→ /interrupt), `/api/assets`, `/api/assets/upload`, `/api/assets/{id}/file`, `/api/comfy/start`, `/api/comfy/stop` | `backend/zula/main.py` | 21 pytest tests |
+| ComfyUI autostart with ZULA core | `comfy.start()` in lifespan, setting `comfy_autostart` | core restart started ComfyUI in ~45 s; stop/start via API |
+| Visual Lab screen | `app/src/renderer/src/pages/Generate.tsx` | in the real Electron window: prompt → Generate → live % → result in gallery |
+| Windows installer | `npm run dist` → `app/release/ZULA-Setup-0.1.0.exe` (NSIS, 122 MB) | unpacked build launched, started the core itself, connected to ComfyUI |
+
+Installer limitation until phase 9: the Python core is not bundled; the installed app finds it through
+`%LOCALAPPDATA%\ZULA\backend_path` (written by `zula start`), so it works on this computer only.
 
 ## Phase 2 – what was built and tested (2026-12-17)
 
@@ -47,6 +61,6 @@ secrets stored yet).
 5. Generate one SDXL image with live progress, preview, saved to vault and shown in the asset library.
 
 ## Decisions requiring the user
-- Downloading large models (Wan 2.2 base GGUF ~9–10 GB, T5 encoder ~5 GB, etc.) – sizes shown first.
 - Which Firebase project (if any) ZULA should use.
-- `gh auth login` to finish repository verification faster.
+- Whether to push the local branch `phase1-audit` to GitHub (needs `gh auth login` or a git credential).
+- ultralytics (pulled in by Impact-Subpack) is AGPL-3.0: fine for local use, must be revisited before distributing ZULA commercially.

@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import re
+from pathlib import Path
 import shutil
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -13,14 +16,15 @@ import secrets
 from urllib.parse import urlparse
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 
-from . import __version__, comfy, config, db, hardware
+from . import __version__, comfy, config, db, hardware, runner
+from .templates import TEMPLATES, resolve_params
 
 log = logging.getLogger("zula")
 
@@ -41,7 +45,14 @@ async def lifespan(app: FastAPI):
     config.token()  # make sure the token file exists before clients look for it
     hardware.snapshot()  # prime psutil cpu_percent
     log.info("ZULA core %s started, home=%s", __version__, config.zula_home())
+    task = asyncio.create_task(runner.loop())
+    if db.get_settings().get("comfy_autostart") and not os.environ.get("ZULA_DISABLE_AUTOSTART"):
+        try:
+            log.info("ComfyUI autostart: %s", await comfy.start())
+        except Exception as e:  # noqa: BLE001 – a missing ComfyUI must not stop the core
+            log.warning("ComfyUI autostart failed: %s", e)
     yield
+    task.cancel()
     log.info("ZULA core stopped")
 
 
@@ -87,6 +98,18 @@ class SettingsPatch(BaseModel):
     language: Literal["he", "en"] | None = None
     comfy_url: str | None = Field(default=None, pattern=r"^https?://[^\s]+$")
     comfy_path: str | None = None
+    comfy_autostart: bool | None = None
+
+    @field_validator("comfy_path")
+    @classmethod
+    def _portable_only(cls, v: str | None) -> str | None:
+        # ZULA runs <path>\python_embeded\python.exe, so only accept a real ComfyUI Portable folder.
+        if v is not None:
+            try:
+                comfy.install_paths(v)
+            except FileNotFoundError as e:
+                raise ValueError(str(e)) from None
+        return v
 
     @field_validator("comfy_url")
     @classmethod
@@ -203,6 +226,8 @@ def _job_dict(j: db.Job) -> dict:
     return {"id": j.id, "title": j.params.get("title", ""), "category": j.kind, "status": j.status,
             "progress": j.progress, "engine": j.engine, "project_id": j.project_id,
             "details": j.params.get("details", ""), "error": j.error,
+            "template": j.params.get("template"), "params": j.params.get("resolved"),
+            "assets": (j.result or {}).get("assets", []),
             "created_at": _iso(j.created_at), "finished_at": _iso(j.finished_at) if j.finished_at else None}
 
 
@@ -233,17 +258,160 @@ def create_job(body: JobIn):
 
 
 @app.post("/api/jobs/{jid}/cancel")
-def cancel_job(jid: str):
+async def cancel_job(jid: str):
     with db.session() as s:
         j = s.get(db.Job, jid)
         if not j:
             raise HTTPException(404, "job not found")
         if j.status not in ("queued", "running"):
             raise HTTPException(409, f"job is already {j.status}")
+        was_running = j.status == "running"
         j.status = "cancelled"
         j.finished_at = datetime.now(timezone.utc)
         s.commit()
-        return _job_dict(j)
+        out = _job_dict(j)
+    if was_running and j.engine == "comfy":
+        try:
+            await comfy.interrupt(runner.current_prompt(jid))
+        except httpx.HTTPError:
+            log.warning("could not reach ComfyUI to interrupt job %s", jid)
+    return out
+
+
+# ---------- generation through ComfyUI (phase 4) ----------
+
+class GenerateIn(BaseModel):
+    template: str
+    project_id: str | None = None
+    input_asset_id: str | None = None
+    params: dict = Field(default_factory=dict)
+
+
+async def _missing_models(templates) -> dict[str, list[dict]] | None:
+    """Per template: model files ComfyUI does not list. None when ComfyUI is offline (unknown)."""
+    folders = {f for t in templates for f, _ in t.models}
+    try:
+        have = await comfy.available(folders)
+    except httpx.HTTPError:
+        return None
+    return {t.id: [{"folder": f, "name": n} for f, n in t.models if n not in have.get(f, set())] for t in templates}
+
+
+@app.get("/api/comfy/templates")
+async def comfy_templates():
+    missing = await _missing_models(TEMPLATES.values())
+    return [{**t.public(), "missing": None if missing is None else missing[t.id],
+             "ready": None if missing is None else not missing[t.id]} for t in TEMPLATES.values()]
+
+
+@app.post("/api/generate", status_code=201)
+async def generate(body: GenerateIn):
+    t = TEMPLATES.get(body.template)
+    if not t:
+        raise HTTPException(404, "unknown template")
+    try:
+        p = resolve_params(t, body.params)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(422, str(e))
+    missing = await _missing_models([t])
+    if missing and missing[t.id]:
+        raise HTTPException(409, {"message": "models missing in ComfyUI", "missing": missing[t.id]})
+    input_path = None
+    with db.session() as s:
+        if body.project_id:
+            _get_project(s, body.project_id)
+        if t.input_image:
+            a = s.get(db.Asset, body.input_asset_id or "")
+            if not a or a.kind != "image":
+                raise HTTPException(422, "this template needs an image (input_asset_id)")
+            input_path = a.path
+        title = f"{t.title_he} · {p['prompt'][:60]}"
+        j = db.Job(kind=t.kind, engine="comfy", project_id=body.project_id,
+                   params={"title": title, "template": t.id, "resolved": p, "input_path": input_path,
+                           "input_asset_id": body.input_asset_id})
+        s.add(j)
+        s.commit()
+        out = _job_dict(j)
+    log.info("generation queued %s %s", out["id"], t.id)
+    runner.wake()
+    return out
+
+
+@app.post("/api/comfy/start")
+async def comfy_start():
+    try:
+        return await comfy.start()
+    except FileNotFoundError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/api/comfy/stop")
+def comfy_stop():
+    return comfy.stop()
+
+
+# ---------- assets (first slice of the vault: import + generated files) ----------
+
+ALLOWED_MEDIA = {".png": "image", ".jpg": "image", ".jpeg": "image", ".webp": "image", ".bmp": "image",
+                 ".mp4": "video", ".webm": "video", ".mov": "video", ".mkv": "video", ".gif": "video",
+                 ".mp3": "audio", ".wav": "audio", ".flac": "audio", ".ogg": "audio", ".m4a": "audio"}
+
+
+def _asset_dict(a: db.Asset) -> dict:
+    return {"id": a.id, "project_id": a.project_id, "kind": a.kind, "source": a.source, "name": Path(a.path).name,
+            "bytes": (a.meta or {}).get("bytes"), "template": (a.meta or {}).get("template"),
+            "params": (a.meta or {}).get("params"), "job_id": (a.meta or {}).get("job_id"),
+            "favorite": a.favorite, "created_at": _iso(a.created_at)}
+
+
+@app.get("/api/assets")
+def list_assets(project_id: str | None = None, source: str | None = None, limit: int = 200):
+    with db.session() as s:
+        q = select(db.Asset).order_by(db.Asset.created_at.desc()).limit(max(1, min(limit, 1000)))
+        if project_id:
+            q = q.where(db.Asset.project_id == project_id)
+        if source:
+            q = q.where(db.Asset.source == source)
+        return [_asset_dict(a) for a in s.scalars(q)]
+
+
+@app.post("/api/assets/upload", status_code=201)
+async def upload_asset(file: UploadFile = File(...), project_id: str | None = Form(None)):
+    """Copies an imported file into the project folder. The user's original is only read, never moved or changed."""
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_MEDIA:
+        raise HTTPException(415, f"unsupported file type {ext or '(none)'}")
+    with db.session() as s:
+        if project_id:
+            _get_project(s, project_id)
+    stem = re.sub(r"[^\w\-. ]", "_", Path(file.filename).stem)[:80] or "file"
+    dest_dir = runner.project_dir(project_id) / "imports"
+    dest_dir.mkdir(exist_ok=True)
+    dest = runner._unique(dest_dir / f"{stem}{ext}")
+    size = 0
+    with dest.open("wb") as out:
+        while chunk := await file.read(8 << 20):
+            size += len(chunk)
+            out.write(chunk)
+    with db.session() as s:
+        a = db.Asset(project_id=project_id, kind=ALLOWED_MEDIA[ext], path=str(dest), source="import",
+                     meta={"bytes": size, "original_name": file.filename})
+        s.add(a)
+        s.commit()
+        log.info("asset imported %s %s", a.id, dest.name)
+        return _asset_dict(a)
+
+
+@app.get("/api/assets/{aid}/file")
+def asset_file(aid: str):
+    with db.session() as s:
+        a = s.get(db.Asset, aid)
+        if not a:
+            raise HTTPException(404, "asset not found")
+        p = Path(a.path)
+    if not p.is_file():
+        raise HTTPException(410, "file is no longer on disk")
+    return FileResponse(p)
 
 
 @app.get("/api/comfy/status")

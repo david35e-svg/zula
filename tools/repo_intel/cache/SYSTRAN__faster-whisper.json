@@ -1,0 +1,30 @@
+{
+  "requested": "SYSTRAN/faster-whisper",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:20:20+00:00",
+  "full_name": "SYSTRAN/faster-whisper",
+  "moved": false,
+  "description": "Faster Whisper transcription with CTranslate2",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 27571,
+  "open_issues": 46,
+  "pushed_at": "2026-12-17T17:09:13Z",
+  "created_at": "2023-02-11T09:17:27Z",
+  "default_branch": "master",
+  "language": "Python",
+  "topics": [
+    "deep-learning",
+    "inference",
+    "openai",
+    "quantization",
+    "speech-recognition",
+    "speech-to-text",
+    "transformer",
+    "whisper"
+  ],
+  "homepage": ""
+}

@@ -3,6 +3,7 @@ import tempfile
 
 os.environ["ZULA_HOME"] = tempfile.mkdtemp(prefix="zula_test_")
 os.environ["ZULA_TOKEN"] = "test-token"
+os.environ["ZULA_DISABLE_AUTOSTART"] = "1"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -111,6 +112,61 @@ def test_jobs_create_list_cancel():
         assert c.post("/api/jobs", json={"title": "x", "category": "nope"}).status_code == 422
         assert c.post("/api/jobs", json={"title": "x", "project_id": "missing"}).status_code == 404
         c.delete(f"/api/projects/{p['id']}")
+
+
+# ---------- generation (phase 4) ----------
+
+OFFLINE = "http://127.0.0.1:1"  # nothing listens here: ComfyUI "offline" regardless of the real machine
+
+
+def test_templates_listed_with_unknown_readiness_when_comfy_offline():
+    with client() as c:
+        c.patch("/api/settings", json={"comfy_url": OFFLINE})
+        ts = c.get("/api/comfy/templates").json()
+        ids = {t["id"] for t in ts}
+        assert {"sdxl_image", "wan22_5b_t2v", "wan22_5b_i2v", "wan22_14b_i2v", "wan22_14b_t2v"} <= ids
+        assert all(t["ready"] is None and t["models"] for t in ts)
+        assert next(t for t in ts if t["id"] == "wan22_5b_i2v")["needs_image"] is True
+
+
+def test_generate_validates_and_queues_and_cancels():
+    with client() as c:
+        c.patch("/api/settings", json={"comfy_url": OFFLINE})
+        assert c.post("/api/generate", json={"template": "nope", "params": {"prompt": "x"}}).status_code == 404
+        assert c.post("/api/generate", json={"template": "sdxl_image", "params": {"prompt": "  "}}).status_code == 422
+        assert c.post("/api/generate", json={"template": "wan22_5b_i2v", "params": {"prompt": "x"}}).status_code == 422
+        r = c.post("/api/generate", json={"template": "wan22_5b_t2v",
+                                         "params": {"prompt": "sea", "width": 5000, "frames": 50, "steps": 1, "seed": 7}})
+        assert r.status_code == 201, r.text
+        j = r.json()
+        assert j["engine"] == "comfy" and j["status"] == "queued" and j["category"] == "video"
+        p = j["params"]
+        assert p["width"] == 1280 and p["frames"] == 49 and p["steps"] == 4 and p["seed"] == 7
+        assert c.post(f"/api/jobs/{j['id']}/cancel").json()["status"] == "cancelled"
+
+
+def test_upload_asset_copies_and_serves_file(tmp_path):
+    with client() as c:
+        src = tmp_path / "photo.png"
+        src.write_bytes(b"\x89PNG fake")
+        with src.open("rb") as fh:
+            r = c.post("/api/assets/upload", files={"file": ("photo.png", fh, "image/png")})
+        assert r.status_code == 201, r.text
+        a = r.json()
+        assert a["kind"] == "image" and a["source"] == "import"
+        assert src.read_bytes() == b"\x89PNG fake"  # original untouched
+        assert c.get(f"/api/assets/{a['id']}/file").content == b"\x89PNG fake"
+        with src.open("rb") as fh:  # same name again → new file, never overwritten
+            b = c.post("/api/assets/upload", files={"file": ("photo.png", fh, "image/png")}).json()
+        assert b["name"] != a["name"]
+        with src.open("rb") as fh:
+            assert c.post("/api/assets/upload", files={"file": ("x.exe", fh)}).status_code == 415
+        assert any(x["id"] == a["id"] for x in c.get("/api/assets").json())
+
+
+def test_comfy_path_must_be_a_portable_install(tmp_path):
+    with client() as c:
+        assert c.patch("/api/settings", json={"comfy_path": str(tmp_path)}).status_code == 422
 
 
 # ---------- security ----------

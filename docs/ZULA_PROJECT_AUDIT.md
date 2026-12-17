@@ -130,6 +130,17 @@ face_yolov8m 50 MB, hand_yolov8s 21 MB, person_yolov8m-seg 52 MB) into `models\s
   spacy/stanza/argostranslate (pulled by tooling-nodes), pytorch-lightning, open-clip-torch.
 - No large video models downloaded: Wan/LTX/MMAudio/SUPIR weights are still needed (listed separately with sizes).
 
+### ComfyUI core update and triton (user: "fix everything you suggested", 2026-12-17)
+- Core 700821e (2026-07-15) → **v0.49.2** (latest stable tag, not master). Backup branch `zula-before-update`,
+  pip freeze in `zula_backups\2026-12-17_before_core_update`. requirements.txt installed with the same torch/numpy
+  constraints: only ComfyUI's own packages changed (frontend 1.61.21, workflow templates, comfy-kitchen 0.2.44,
+  comfy-aimdo 0.6.2). torch 2.13.0+cu130 unchanged.
+- Inspire-Pack moved back from the pinned 874b10b to its latest commit (8c0469b) – now loads (117 classes).
+- triton-windows 3.9.0.post30 installed after adding `include\`/`libs\` for Python 3.13 to `python_embeded`.
+  KJNodes PatchTritonVAE, RMBG SAM3 and comfy-kitchen's triton backend now load.
+- Load test: 0 import failures, **3819 node classes**. SDXL generation through ZULA verified on the new core.
+- Still logged, harmless: AnimateDiff "No motion models found" (no AnimateDiff motion model downloaded).
+
 ## 5. Dev tooling
 
 | Tool | Status |

@@ -44,7 +44,7 @@ export const NAV: { group: I18nKey; items: NavItem[] }[] = [
   {
     group: 'group.image',
     items: [
-      { id: 'visual', label: 'nav.visual', icon: Sparkles, ready: false, phase: 5 },
+      { id: 'visual', label: 'nav.visual', icon: Sparkles, ready: true, phase: 4 },
       { id: 'restoration', label: 'nav.restoration', icon: ImageUp, ready: false, phase: 7 }
     ]
   },

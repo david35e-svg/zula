@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react'
+import { Play, RefreshCw, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api, type ComfyStatus } from '../api'
 import { useI18n } from '../i18n'
@@ -15,6 +15,29 @@ export default function Comfy({ status, refresh }: { status: ComfyStatus | null;
     api.comfyModels().then(setModels).catch(() => setModels(null)).finally(() => setLoading(false))
   }
   useEffect(load, []) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const [starting, setStarting] = useState(false)
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    if (status?.online && starting) {
+      setStarting(false)
+      setNote('')
+      load()
+    }
+  }, [status?.online]) // eslint-disable-line react-hooks/exhaustive-deps
+  const start = () => {
+    setStarting(true)
+    setNote(t('comfy.starting'))
+    api.comfyStart().catch((e) => {
+      setStarting(false)
+      setNote(String(e.message ?? e))
+    })
+  }
+  const stop = () =>
+    api.comfyStop().then((r) => {
+      setNote(r.stopped ? '' : t('comfy.stopNotOurs'))
+      refresh()
+    })
 
   return (
     <div>
@@ -44,6 +67,19 @@ export default function Comfy({ status, refresh }: { status: ComfyStatus | null;
             )}
           </div>
           {status && !status.online && <p className="mt-4 text-sm leading-relaxed text-ink-300">{t('comfy.offlineHelp')}</p>}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {status && !status.online && (
+              <Button variant="gold" disabled={starting} onClick={start}>
+                <Play className="size-4" /> {t('comfy.start')}
+              </Button>
+            )}
+            {status?.online && (
+              <Button variant="danger" onClick={stop}>
+                <Square className="size-3.5" /> {t('comfy.stop')}
+              </Button>
+            )}
+          </div>
+          {note && <p className="mt-2 text-xs text-ink-400">{note}</p>}
           <p className="mt-5 border-t hairline pt-4 text-xs leading-relaxed text-ink-400">{t('comfy.next')}</p>
         </Panel>
         <Panel className="col-span-12 lg:col-span-8" delay={0.05}>

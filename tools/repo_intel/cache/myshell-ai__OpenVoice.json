@@ -1,0 +1,26 @@
+{
+  "requested": "myshell-ai/OpenVoice",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:20:22+00:00",
+  "full_name": "myshell-ai/OpenVoice",
+  "moved": false,
+  "description": "Instant voice cloning by MIT and MyShell. Audio foundation model.",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": false,
+  "stars": 38452,
+  "open_issues": 323,
+  "pushed_at": "2025-04-19T16:00:00Z",
+  "created_at": "2023-11-29T12:17:01Z",
+  "default_branch": "main",
+  "language": "Python",
+  "topics": [
+    "text-to-speech",
+    "tts",
+    "voice-clone",
+    "zero-shot-tts"
+  ],
+  "homepage": "https://research.myshell.ai/open-voice"
+}

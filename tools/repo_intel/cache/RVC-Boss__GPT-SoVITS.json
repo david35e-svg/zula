@@ -1,0 +1,21 @@
+{
+  "requested": "RVC-Boss/GPT-SoVITS",
+  "http_status": 200,
+  "verified_at": "2026-12-17T18:20:04+00:00",
+  "full_name": "RVC-Boss/GPT-SoVITS",
+  "moved": false,
+  "description": "1 min voice data can also be used to train a good TTS model! (few shot voice cloning)",
+  "license_spdx": "MIT",
+  "license_name": "MIT License",
+  "archived": false,
+  "disabled": false,
+  "fork": true,
+  "stars": 250,
+  "open_issues": 0,
+  "pushed_at": "2026-11-11T16:26:18Z",
+  "created_at": "2026-11-23T12:58:36Z",
+  "default_branch": "main",
+  "language": null,
+  "topics": [],
+  "homepage": ""
+}

@@ -74,6 +74,7 @@ DEFAULT_SETTINGS = {
     "language": "he",
     "comfy_url": config.DEFAULT_COMFY_URL,
     "comfy_path": config.DEFAULT_COMFY_PATH,
+    "comfy_autostart": True,
 }
 
 _engine = None

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import httpx
 
@@ -44,7 +45,15 @@ def ok(b: bool) -> str:
 
 # ---------- commands ----------
 
+def _record_backend_path() -> None:
+    """Lets an installed ZULA app (no bundled core yet) find this backend. Lives next to the token."""
+    p = config.token_path().parent / "backend_path"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(str(Path(__file__).resolve().parent.parent), encoding="utf-8")
+
+
 def cmd_start(a):
+    _record_backend_path()
     if _running():
         print(f"ZULA core already running at {config.api_url()}"); return
     log = open(config.zula_home() / "logs" / "core-stdout.log", "a", encoding="utf-8")
