@@ -1,13 +1,30 @@
+# Union of the ChatGPT-prototype and Claude .gitignore files (merge 2026-12-17)
+
+# dependencies and build output
 node_modules/
 dist/
+out/
 release/
-*.log
-.env
+*.tsbuildinfo
+.vite/
+
+# python
 .venv/
 __pycache__/
 *.py[cod]
-data/
-*.db
-.DS_Store
-
 *.egg-info/
+.pytest_cache/
+
+# secrets
+.env
+.env.*
+
+# runtime data (lives outside the repo, in D:\ZULA_DATA)
+data/
+ZULA_DATA/
+*.db
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
